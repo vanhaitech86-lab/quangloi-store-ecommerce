@@ -3,6 +3,8 @@ import { AlarmClock, Flame, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PRODUCTS, formatVND } from '../data/products';
 import { Product } from '../types';
 import { ProductImage } from './ProductImage';
+import { ProductHoverTooltip } from './ProductHoverTooltip';
+import { useHoverPreview } from '../hooks/useHoverPreview';
 
 interface FlashSaleSectionProps {
   onOpenDetail: (p: Product) => void;
@@ -18,6 +20,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
   const deals = PRODUCTS.filter((p) => p.isFlashSale);
   const [offset, setOffset] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(6 * 86400 + 7 * 3600 + 22 * 60 + 25);
+  const { hoverAnchor, onImageEnter, onImageLeave } = useHoverPreview();
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -73,7 +76,15 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
 
         {visibleDeals.map((deal) => (
           <div key={deal.id} className="deal-card">
-            <div className="deal-img-wrap" onClick={() => onOpenDetail(deal)}>
+            <div
+              className="deal-img-wrap"
+              onMouseEnter={(e) => onImageEnter(deal, e.currentTarget)}
+              onMouseLeave={onImageLeave}
+              onClick={() => {
+                onImageLeave();
+                onOpenDetail(deal);
+              }}
+            >
               <ProductImage
                 src={deal.img}
                 alt={deal.name}
@@ -161,6 +172,13 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
           Xem thêm
         </button>
       </div>
+
+      {hoverAnchor && (
+        <ProductHoverTooltip
+          product={hoverAnchor.product}
+          anchorRect={hoverAnchor.rect}
+        />
+      )}
     </section>
   );
 };

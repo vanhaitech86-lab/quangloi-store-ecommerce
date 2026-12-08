@@ -1606,6 +1606,151 @@ img {
   background: var(--ql-red-dark);
 }
 
+/* ==================== HOVER SPEC POPOVER ==================== */
+.product-hover-popover {
+  position: fixed;
+  z-index: 450;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.3);
+  overflow: hidden;
+  pointer-events: none;
+  animation: phpFadeIn 0.14s ease-out;
+}
+
+@keyframes phpFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.php-header {
+  background: linear-gradient(120deg, #DA251D 0%, #9F1212 42%, #1E1B4B 100%);
+  color: #fff;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.38;
+}
+
+.php-body {
+  padding: 11px 14px 12px;
+  font-size: 12px;
+  color: var(--ql-text);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.php-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+
+.php-price {
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--ql-red);
+}
+
+.php-vat {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ql-green);
+}
+
+.php-old-price {
+  font-size: 12px;
+  color: #94A3B8;
+  text-decoration: line-through;
+}
+
+.php-info-line {
+  line-height: 1.42;
+  color: var(--ql-ink);
+}
+
+.php-info-line strong {
+  color: #0F172A;
+}
+
+.php-stock-in {
+  color: var(--ql-green);
+  font-weight: 800;
+}
+
+.php-stock-order {
+  color: var(--ql-orange-text);
+  font-weight: 800;
+}
+
+.php-sku {
+  color: var(--ql-muted);
+  font-size: 11.5px;
+}
+
+.php-specs-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 3px 0;
+}
+
+.php-spec-pill {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.php-desc {
+  color: var(--ql-text);
+}
+
+.php-promo-title {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ql-red);
+}
+
+.php-promo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.php-promo-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11.8px;
+  line-height: 1.38;
+  color: var(--ql-ink);
+}
+
+.php-star {
+  color: var(--ql-red);
+  font-size: 11px;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
 /* Fallback Art */
 .product-fallback-art {
   width: 100%;

@@ -3,6 +3,8 @@ import { Star, PlusCircle, Check, PhoneCall, ShoppingCart } from 'lucide-react';
 import { Product } from '../types';
 import { formatVND } from '../data/products';
 import { ProductImage } from './ProductImage';
+import { ProductHoverTooltip } from './ProductHoverTooltip';
+import { useHoverPreview } from '../hooks/useHoverPreview';
 
 interface ProductCardProps {
   product: Product;
@@ -19,17 +21,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onAddToCart,
   onToggleCompare,
 }) => {
+  const { hoverAnchor, onImageEnter, onImageLeave } = useHoverPreview();
+
   return (
     <article className="p-card">
       {product.isNew && <span className="p-card-new-badge">NEW</span>}
 
-      <div className="p-card-img" onClick={() => onOpenDetail(product)}>
+      <div
+        className="p-card-img"
+        onMouseEnter={(e) => onImageEnter(product, e.currentTarget)}
+        onMouseLeave={onImageLeave}
+        onClick={() => {
+          onImageLeave();
+          onOpenDetail(product);
+        }}
+      >
         <ProductImage
           src={product.img}
           alt={product.name}
           fallbackKind={product.fallbackKind}
         />
       </div>
+
+      {hoverAnchor && (
+        <ProductHoverTooltip
+          product={hoverAnchor.product}
+          anchorRect={hoverAnchor.rect}
+        />
+      )}
 
       <h3
         className="p-card-title"
