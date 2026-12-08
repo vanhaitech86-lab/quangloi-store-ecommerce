@@ -187,6 +187,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               type="button"
               className={`category-sidebar-item ${hoveredCatId === cat.id ? 'active' : ''}`}
               onMouseEnter={() => setHoveredCatId(cat.id)}
+              onMouseMove={() => {
+                if (hoveredCatId !== cat.id) setHoveredCatId(cat.id);
+              }}
               onClick={() => onSelectCategory(cat.id)}
             >
               <span className="cat-ico">

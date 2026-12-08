@@ -368,7 +368,8 @@ export const Modals: React.FC<ModalsProps> = ({
                   >
                     <strong>Tổng tạm tính:</strong>
                     <span style={{ fontSize: 20, fontWeight: 900, color: 'var(--ql-red)' }}>
-                      {formatVND(cartTotal)}
+                      {cartTotal > 0 ? formatVND(cartTotal) : 'Liên hệ báo giá'}
+                      {cart.some((i) => i.product.price <= 0) && cartTotal > 0 ? ' (+ SP báo giá)' : ''}
                     </span>
                   </div>
 
@@ -478,7 +479,7 @@ export const Modals: React.FC<ModalsProps> = ({
                         fontSize: 14,
                       }}
                     >
-                      XÁC NHẬN ĐẶT HÀNG ({formatVND(cartTotal)})
+                      XÁC NHẬN ĐẶT HÀNG ({cartTotal > 0 ? formatVND(cartTotal) : 'Yêu cầu báo giá'})
                     </button>
                   </form>
                 </div>

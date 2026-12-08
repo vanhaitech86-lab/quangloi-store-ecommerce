@@ -48,7 +48,9 @@ export const ProductHoverTooltip: React.FC<ProductHoverTooltipProps> = ({
       <div className="php-body">
         <div className="php-price-row">
           <span className="php-price">{formatVND(product.price)}</span>
-          <span className="php-vat">[Đã có VAT]</span>
+          <span className="php-vat">
+            {product.price > 0 ? '[Đã có VAT]' : '[Giá dự án / Liên hệ]'}
+          </span>
           {product.oldPrice && (
             <span className="php-old-price">{formatVND(product.oldPrice)}</span>
           )}
@@ -62,12 +64,17 @@ export const ProductHoverTooltip: React.FC<ProductHoverTooltipProps> = ({
           <strong>Kho hàng:</strong>{' '}
           <span
             className={
-              product.stock === 'Còn hàng' ? 'php-stock-in' : 'php-stock-order'
+              product.stock === 'Còn hàng'
+                ? 'php-stock-in'
+                : product.stock === 'Hết hàng'
+                  ? 'php-stock-out'
+                  : 'php-stock-order'
             }
           >
             {product.stock}
           </span>
           <span className="php-sku"> · Mã SP: {product.sku}</span>
+          {product.origin && <span className="php-sku"> · Xuất xứ: {product.origin}</span>}
         </div>
 
         {meta.specChips.length > 0 && (

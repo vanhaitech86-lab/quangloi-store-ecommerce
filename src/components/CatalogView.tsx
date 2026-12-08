@@ -35,6 +35,17 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       ? getProductsBySidebarCategory(activeCategoryId)
       : [...PRODUCTS];
 
+    if (activeCategoryId === 'may-scan-huy') {
+      list = PRODUCTS.filter((p) => p.categoryId === 'may-scan' || p.categoryId === 'may-huy');
+    } else if (activeCategoryId === 'vat-tu-cho-thue') {
+      list = PRODUCTS.filter(
+        (p) =>
+          p.categoryId === 'vat-tu-may-in' ||
+          p.categoryId === 'vat-tu-may-photo' ||
+          p.categoryId === 'cho-thue',
+      );
+    }
+
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
       list = list.filter(
@@ -84,7 +95,11 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   }, [baseProducts, selectedBrand, priceRange, sortBy]);
 
   const activeCategoryName = activeCategoryId
-    ? CATEGORIES.find((c) => c.id === activeCategoryId)?.name || 'Danh mục sản phẩm'
+    ? activeCategoryId === 'may-scan-huy'
+      ? 'Máy Scan & Máy Hủy Tài Liệu'
+      : activeCategoryId === 'vat-tu-cho-thue'
+        ? 'Vật Tư In Photo & Cho Thuê Máy Photocopy'
+        : CATEGORIES.find((c) => c.id === activeCategoryId)?.name || 'Danh mục sản phẩm'
     : 'Kết quả tìm kiếm';
 
   return (

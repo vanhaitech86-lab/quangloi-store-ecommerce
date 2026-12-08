@@ -28,7 +28,9 @@ export interface Product {
   discount?: number;
   img: string;
   fallbackKind: FallbackImageKind;
-  stock: 'Còn hàng' | 'Đặt hàng';
+  stock: 'Còn hàng' | 'Đặt hàng' | 'Hết hàng';
+  origin?: string;
+  specSummary?: string;
   rating: number;
   reviews: number;
   promoCount?: number;

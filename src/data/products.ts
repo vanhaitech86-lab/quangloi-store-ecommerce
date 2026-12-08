@@ -1,6 +1,7 @@
 import { Product } from '../types';
+import { QUANGLOI_PRODUCTS } from './quangloiProducts';
 
-export const PRODUCTS: Product[] = [
+const BASE_PRODUCTS: Product[] = [
   // ===================== FLASH SALE ITEMS =====================
   {
     id: 'fs-1',
@@ -1561,7 +1562,15 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+// Merge base An Phat catalog with all 219 products from quangloi-ecommerce (avoiding duplicate SKUs)
+const existingSkus = new Set(BASE_PRODUCTS.map((p) => p.sku));
+export const PRODUCTS: Product[] = [
+  ...BASE_PRODUCTS,
+  ...QUANGLOI_PRODUCTS.filter((p) => !existingSkus.has(p.sku)),
+];
+
 export function formatVND(amount: number): string {
+  if (amount <= 0) return 'Liên hệ báo giá';
   return amount.toLocaleString('vi-VN') + ' đ';
 }
 
@@ -1570,17 +1579,42 @@ export function getProductsForBlock(categoryId: string, subLink?: string): Produ
     if (categoryId === 'laptop-van-phong') {
       return p.categoryId === 'laptop-van-phong' || p.categoryId === 'laptop-gaming';
     }
+    if (categoryId === 'may-scan-huy') {
+      return p.categoryId === 'may-scan' || p.categoryId === 'may-huy';
+    }
+    if (categoryId === 'vat-tu-cho-thue') {
+      return (
+        p.categoryId === 'vat-tu-may-in' ||
+        p.categoryId === 'vat-tu-may-photo' ||
+        p.categoryId === 'cho-thue'
+      );
+    }
+    if (categoryId === 'thiet-bi-van-phong') {
+      return (
+        p.categoryId === 'thiet-bi-van-phong' ||
+        p.categoryId === 'may-in' ||
+        p.categoryId === 'may-scan' ||
+        p.categoryId === 'may-photocopy'
+      );
+    }
     return p.categoryId === categoryId;
   });
 
   if (subLink && subLink !== 'Tất cả') {
     const q = subLink.toLowerCase();
-    const filtered = list.filter(
-      (p) =>
+    const filtered = list.filter((p) => {
+      if (q === 'máy scan canon') return p.categoryId === 'may-scan' && p.brand === 'Canon';
+      if (q === 'máy scan epson') return p.categoryId === 'may-scan' && p.brand === 'Epson';
+      if (q === 'máy hủy new united') return p.categoryId === 'may-huy';
+      if (q === 'vật tư máy in') return p.categoryId === 'vat-tu-may-in';
+      if (q === 'vật tư máy photo') return p.categoryId === 'vat-tu-may-photo';
+      if (q === 'cho thuê máy photocopy') return p.categoryId === 'cho-thue';
+      return (
         p.brand.toLowerCase().includes(q) ||
         (p.subCategory && p.subCategory.toLowerCase().includes(q)) ||
-        p.name.toLowerCase().includes(q),
-    );
+        p.name.toLowerCase().includes(q)
+      );
+    });
     if (filtered.length > 0) list = filtered;
   }
 
@@ -1589,9 +1623,20 @@ export function getProductsForBlock(categoryId: string, subLink?: string): Produ
 
 export function getProductsBySidebarCategory(categoryId: string): Product[] {
   const exact = PRODUCTS.filter((p) => p.categoryId === categoryId);
-  if (exact.length > 0) return exact;
+  if (exact.length > 0) {
+    if (categoryId === 'thiet-bi-van-phong') {
+      return PRODUCTS.filter(
+        (p) =>
+          p.categoryId === 'thiet-bi-van-phong' ||
+          p.categoryId === 'may-in' ||
+          p.categoryId === 'may-scan' ||
+          p.categoryId === 'may-huy' ||
+          p.categoryId === 'ma-vach',
+      );
+    }
+    return exact;
+  }
 
-  // Map secondary sidebar categories cleanly to matching product groups
   switch (categoryId) {
     case 'pc-do-hoa':
       return PRODUCTS.filter((p) => p.categoryId === 'pc-ai' || p.categoryId === 'pc-gaming');
@@ -1602,9 +1647,18 @@ export function getProductsBySidebarCategory(categoryId: string): Product[] {
     case 'am-thanh':
       return PRODUCTS.filter((p) => p.categoryId === 'gaming-gear');
     case 'gia-dung':
+      return PRODUCTS.filter((p) => p.categoryId === 'hut-am');
     case 'doanh-nghiep':
+      return PRODUCTS.filter(
+        (p) =>
+          p.categoryId === 'may-photocopy' ||
+          p.categoryId === 'pc-dong-bo' ||
+          p.categoryId === 'thiet-bi-van-phong',
+      );
     case 'dich-vu':
-      return PRODUCTS.filter((p) => p.categoryId === 'thiet-bi-van-phong' || p.categoryId === 'pc-dong-bo');
+      return PRODUCTS.filter(
+        (p) => p.categoryId === 'cho-thue' || p.categoryId === 'vat-tu-may-photo' || p.categoryId === 'vat-tu-may-in',
+      );
     case 'phu-kien':
       return PRODUCTS.filter((p) => p.categoryId === 'gaming-gear' || p.categoryId === 'luu-tru');
     default:

@@ -107,7 +107,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         <span
           className={`p-stock-label ${
-            product.stock === 'Còn hàng' ? 'p-stock-in' : 'p-stock-order'
+            product.stock === 'Còn hàng'
+              ? 'p-stock-in'
+              : product.stock === 'Hết hàng'
+                ? 'p-stock-out'
+                : 'p-stock-order'
           }`}
         >
           {product.stock === 'Còn hàng' ? <Check size={12} /> : <PhoneCall size={11} />}
