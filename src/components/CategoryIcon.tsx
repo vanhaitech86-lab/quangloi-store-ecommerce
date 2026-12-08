@@ -1,0 +1,82 @@
+import React from 'react';
+import {
+  Laptop,
+  Gamepad2,
+  Cable,
+  Cpu,
+  MonitorPlay,
+  Layers,
+  Briefcase,
+  Server,
+  Monitor,
+  LayoutGrid,
+  CircuitBoard,
+  Sparkles,
+  Apple,
+  Keyboard,
+  Printer,
+  HardDrive,
+  Headphones,
+  Fan,
+  Wifi,
+  Home,
+  Building2,
+  Wrench,
+} from 'lucide-react';
+
+interface CategoryIconProps {
+  iconKey: string;
+  size?: number;
+}
+
+export const CategoryIcon: React.FC<CategoryIconProps> = ({ iconKey, size = 15 }) => {
+  const props = { size, strokeWidth: 1.9 };
+  switch (iconKey) {
+    case 'gamepad':
+      return <Gamepad2 {...props} />;
+    case 'laptop':
+      return <Laptop {...props} />;
+    case 'cable':
+      return <Cable {...props} />;
+    case 'cpu':
+      return <Cpu {...props} />;
+    case 'monitor-play':
+      return <MonitorPlay {...props} />;
+    case 'layers':
+      return <Layers {...props} />;
+    case 'briefcase':
+      return <Briefcase {...props} />;
+    case 'server':
+      return <Server {...props} />;
+    case 'monitor':
+      return <Monitor {...props} />;
+    case 'grid':
+      return <LayoutGrid {...props} />;
+    case 'circuit':
+      return <CircuitBoard {...props} />;
+    case 'sparkles':
+      return <Sparkles {...props} />;
+    case 'apple':
+      return <Apple {...props} />;
+    case 'keyboard':
+      return <Keyboard {...props} />;
+    case 'printer':
+      return <Printer {...props} />;
+    case 'hard-drive':
+      return <HardDrive {...props} />;
+    case 'headphones':
+      return <Headphones {...props} />;
+    case 'fan':
+      return <Fan {...props} />;
+    case 'wifi':
+      return <Wifi {...props} />;
+    case 'home':
+      return <Home {...props} />;
+    case 'building':
+      return <Building2 {...props} />;
+    case 'wrench':
+      return <Wrench {...props} />;
+    default:
+      return <Laptop {...props} />;
+  }
+};

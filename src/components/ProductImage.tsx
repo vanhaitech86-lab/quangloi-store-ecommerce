@@ -1,0 +1,80 @@
+import React, { useState } from 'react';
+import { FallbackImageKind } from '../types';
+
+interface ProductImageProps {
+  src: string;
+  alt: string;
+  fallbackKind: FallbackImageKind;
+  className?: string;
+}
+
+const LOCAL_PHOTO_FALLBACK: Partial<Record<FallbackImageKind, string>> = {
+  laptop: './images/products/gaming-laptop.jpg',
+  pc: './images/products/pc-gaming.jpg',
+};
+
+function renderVectorFallback(kind: FallbackImageKind, label: string) {
+  const palettes: Record<FallbackImageKind, { bg: string; accent: string; title: string }> = {
+    laptop: { bg: '#FFF5F5', accent: '#DA251D', title: 'LAPTOP CHÍNH HÃNG' },
+    pc: { bg: '#FEF2F2', accent: '#9F1212', title: 'PC QUẢNG LỢI' },
+    monitor: { bg: '#F8FAFC', accent: '#0F172A', title: 'MÀN HÌNH LED/IPS' },
+    gpu: { bg: '#FFF1F2', accent: '#DA251D', title: 'CARD ĐỒ HỌA RTX' },
+    component: { bg: '#F8FAFC', accent: '#DA251D', title: 'LINH KIỆN CHÍNH HÃNG' },
+    apple: { bg: '#F8FAFC', accent: '#334155', title: 'APPLE CHÍNH HÃNG' },
+    gear: { bg: '#FFF5F5', accent: '#DA251D', title: 'GAMING GEAR' },
+    printer: { bg: '#FEF2F2', accent: '#DA251D', title: 'THIẾT BỊ VĂN PHÒNG' },
+    storage: { bg: '#F8FAFC', accent: '#9F1212', title: 'LƯU TRỮ DỮ LIỆU' },
+    cooling: { bg: '#F8FAFC', accent: '#DA251D', title: 'TẢN NHIỆT PC' },
+    network: { bg: '#F8FAFC', accent: '#0F172A', title: 'THIẾT BỊ MẠNG' },
+  };
+  const pal = palettes[kind];
+
+  return (
+    <div
+      className="product-fallback-art"
+      style={{ background: pal.bg, borderColor: '#E2E8F0' }}
+      aria-label={label}
+    >
+      <div className="pfa-badge" style={{ background: pal.accent }}>
+        {pal.title}
+      </div>
+      <div className="pfa-icon">QUẢNG LỢI</div>
+    </div>
+  );
+}
+
+export const ProductImage: React.FC<ProductImageProps> = ({
+  src,
+  alt,
+  fallbackKind,
+  className = '',
+}) => {
+  const [stage, setStage] = useState<'primary' | 'local' | 'svg'>('primary');
+
+  if (stage === 'svg') {
+    return renderVectorFallback(fallbackKind, alt);
+  }
+
+  const currentSrc =
+    stage === 'primary' ? src : LOCAL_PHOTO_FALLBACK[fallbackKind] || '';
+
+  if (stage === 'local' && !currentSrc) {
+    return renderVectorFallback(fallbackKind, alt);
+  }
+
+  return (
+    <img
+      src={currentSrc}
+      alt={alt}
+      loading="lazy"
+      className={className}
+      onError={() => {
+        if (stage === 'primary' && LOCAL_PHOTO_FALLBACK[fallbackKind]) {
+          setStage('local');
+        } else {
+          setStage('svg');
+        }
+      }}
+    />
+  );
+};

@@ -1,0 +1,972 @@
+import React, { useState } from 'react';
+import {
+  X,
+  CheckCircle2,
+  Trash2,
+  ShoppingBag,
+  Cpu,
+  ShieldCheck,
+  MapPin,
+  Phone,
+  Mail,
+  Copy,
+} from 'lucide-react';
+import { ActiveModal, CartItem, Product } from '../types';
+import { COMPANY } from '../data/company';
+import { PRODUCTS, formatVND } from '../data/products';
+import { ProductImage } from './ProductImage';
+
+interface ModalsProps {
+  modal: ActiveModal;
+  cart: CartItem[];
+  compareProducts: Product[];
+  onClose: () => void;
+  onAddToCart: (p: Product, qty?: number) => void;
+  onUpdateCartQty: (productId: string, qty: number) => void;
+  onRemoveFromCart: (productId: string) => void;
+  onClearCart: () => void;
+  onToggleCompare: (p: Product) => void;
+  onNotify: (msg: string) => void;
+  onSwitchModal: (m: ActiveModal) => void;
+}
+
+const BUILD_SLOTS = [
+  { key: 'cpu', label: '1. CPU - Bộ vi xử lý', options: PRODUCTS.filter((p) => p.sku.startsWith('CP')) },
+  { key: 'vga', label: '2. VGA - Card màn hình', options: PRODUCTS.filter((p) => p.sku.startsWith('VG')) },
+  {
+    key: 'ram',
+    label: '3. RAM & Ổ cứng SSD',
+    options: PRODUCTS.filter((p) => p.sku.startsWith('RA') || p.sku.startsWith('OC')),
+  },
+  {
+    key: 'cooling',
+    label: '4. Nguồn & Tản nhiệt',
+    options: PRODUCTS.filter((p) => p.sku.startsWith('NG') || p.categoryId === 'cooling'),
+  },
+  { key: 'monitor', label: '5. Màn hình máy tính', options: PRODUCTS.filter((p) => p.categoryId === 'man-hinh') },
+  { key: 'gear', label: '6. Bàn phím, Chuột, Tai nghe', options: PRODUCTS.filter((p) => p.categoryId === 'gaming-gear') },
+];
+
+export const Modals: React.FC<ModalsProps> = ({
+  modal,
+  cart,
+  compareProducts,
+  onClose,
+  onAddToCart,
+  onUpdateCartQty,
+  onRemoveFromCart,
+  onClearCart,
+  onToggleCompare,
+  onNotify,
+  onSwitchModal,
+}) => {
+  const [detailQty, setDetailQty] = useState(1);
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
+  const [payMethod, setPayMethod] = useState<'cod' | 'bank'>('cod');
+  const [needVat, setNeedVat] = useState(false);
+  const [warrantyInput, setWarrantyInput] = useState('');
+  const [warrantyResult, setWarrantyResult] = useState<string | null>(null);
+  const [buildChoices, setBuildChoices] = useState<Record<string, string>>({
+    cpu: BUILD_SLOTS[0].options[0]?.id || '',
+    vga: BUILD_SLOTS[1].options[0]?.id || '',
+    ram: BUILD_SLOTS[2].options[0]?.id || '',
+    cooling: BUILD_SLOTS[3].options[0]?.id || '',
+    monitor: BUILD_SLOTS[4].options[0]?.id || '',
+    gear: BUILD_SLOTS[5].options[0]?.id || '',
+  });
+
+  if (!modal) return null;
+
+  const cartTotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+
+  const selectedBuildProducts = BUILD_SLOTS.map((slot) =>
+    PRODUCTS.find((p) => p.id === buildChoices[slot.key]),
+  ).filter((p): p is Product => Boolean(p));
+  const buildTotal = selectedBuildProducts.reduce((s, p) => s + p.price, 0);
+
+  return (
+    <div
+      className="modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className={`modal-card ${
+          modal.type === 'compare' || modal.type === 'pc-builder' ? 'modal-card-wide' : ''
+        }`}
+      >
+        <div className="modal-head">
+          <h3>
+            {modal.type === 'product' && 'Chi tiết sản phẩm'}
+            {modal.type === 'cart' && `Giỏ hàng của bạn (${cart.length} sản phẩm)`}
+            {modal.type === 'compare' && `So sánh sản phẩm (${compareProducts.length})`}
+            {modal.type === 'pc-builder' && 'Xây dựng Cấu hình PC Chuyên Nghiệp - Quảng Lợi'}
+            {modal.type === 'auth' &&
+              (modal.mode === 'login' ? 'Đăng nhập Tài khoản Quảng Lợi' : 'Đăng ký Thành viên Quảng Lợi')}
+            {modal.type === 'warranty' && 'Tra cứu Bảo hành Chính hãng Quảng Lợi'}
+            {modal.type === 'showrooms' && 'Hệ thống Trụ sở, Phòng kinh doanh & Tài khoản Quảng Lợi'}
+            {modal.type === 'about' && `Giới thiệu ${COMPANY.titleCaseName}`}
+            {modal.type === 'policy' && modal.title}
+            {modal.type === 'article' && modal.article.title}
+            {modal.type === 'quick-quote' && 'Yêu cầu Báo giá nhanh / Dự án Doanh nghiệp'}
+          </h3>
+          <button type="button" className="modal-close-btn" onClick={onClose}>
+            <X size={16} />
+          </button>
+        </div>
+
+        <div className="modal-body">
+          {/* PRODUCT DETAIL */}
+          {modal.type === 'product' && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                gap: 20,
+              }}
+            >
+              <div
+                style={{
+                  border: '1px solid var(--ql-line)',
+                  borderRadius: 8,
+                  padding: 16,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: '#fff',
+                  minHeight: 260,
+                }}
+              >
+                <ProductImage
+                  src={modal.product.img}
+                  alt={modal.product.name}
+                  fallbackKind={modal.product.fallbackKind}
+                />
+              </div>
+
+              <div>
+                <div style={{ fontSize: 12, color: 'var(--ql-muted)', marginBottom: 4 }}>
+                  Thương hiệu: <strong style={{ color: 'var(--ql-red)' }}>{modal.product.brand}</strong> · Mã SP:{' '}
+                  <strong>{modal.product.sku}</strong>
+                </div>
+                <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 800, color: 'var(--ql-ink)' }}>
+                  {modal.product.name}
+                </h2>
+
+                <div
+                  style={{
+                    background: '#FFF5F5',
+                    border: '1px solid #FECACA',
+                    borderRadius: 8,
+                    padding: '12px 14px',
+                    marginBottom: 12,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 24, fontWeight: 900, color: 'var(--ql-red)' }}>
+                      {formatVND(modal.product.price)}
+                    </span>
+                    {modal.product.oldPrice && (
+                      <span style={{ fontSize: 14, color: '#94A3B8', textDecoration: 'line-through' }}>
+                        {formatVND(modal.product.oldPrice)}
+                      </span>
+                    )}
+                    {modal.product.discount && (
+                      <span className="p-card-discount">Tiết kiệm {modal.product.discount}%</span>
+                    )}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--ql-green)', fontWeight: 700, marginTop: 4 }}>
+                    ✓ {modal.product.stock} · Bảo hành chính hãng · Đầy đủ CO, CQ &amp; VAT
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    border: '1px solid var(--ql-line)',
+                    borderRadius: 8,
+                    padding: 12,
+                    marginBottom: 14,
+                    background: '#F8FAFC',
+                  }}
+                >
+                  <div style={{ fontWeight: 800, fontSize: 12.5, color: 'var(--ql-red-dark)', marginBottom: 6 }}>
+                    ƯU ĐÃI &amp; CAM KẾT TẠI QUẢNG LỢI:
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, lineHeight: 1.6 }}>
+                    {(modal.product.promos && modal.product.promos.length > 0
+                      ? modal.product.promos
+                      : [
+                          'Cam kết hàng chính hãng 100%, nguyên seal từ nhà sản xuất',
+                          'Miễn phí giao hàng & lắp đặt nội thành Hà Nội',
+                          'Hỗ trợ đổi mới 15 ngày đầu tiên & trả góp 0%',
+                        ]
+                    ).map((pr) => (
+                      <li key={pr}>{pr}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                  <span style={{ fontWeight: 700, fontSize: 12.5 }}>Số lượng:</span>
+                  <div style={{ display: 'inline-flex', border: '1px solid var(--ql-line)', borderRadius: 6 }}>
+                    <button
+                      type="button"
+                      onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
+                      style={{ width: 30, height: 30, border: 'none', background: '#F8FAFC' }}
+                    >
+                      -
+                    </button>
+                    <span style={{ width: 34, textAlign: 'center', lineHeight: '30px', fontWeight: 700 }}>
+                      {detailQty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDetailQty((q) => q + 1)}
+                      style={{ width: 30, height: 30, border: 'none', background: '#F8FAFC' }}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onAddToCart(modal.product, detailQty);
+                      onSwitchModal({ type: 'cart' });
+                    }}
+                    style={{
+                      flex: 1,
+                      minWidth: 160,
+                      height: 42,
+                      background: 'linear-gradient(180deg, #E52B22, #9F1212)',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: 6,
+                      fontWeight: 900,
+                      fontSize: 13.5,
+                    }}
+                  >
+                    MUA NGAY
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onAddToCart(modal.product, detailQty)}
+                    style={{
+                      flex: 1,
+                      minWidth: 160,
+                      height: 42,
+                      background: '#fff',
+                      color: 'var(--ql-red)',
+                      border: '2px solid var(--ql-red)',
+                      borderRadius: 6,
+                      fontWeight: 800,
+                      fontSize: 13,
+                    }}
+                  >
+                    THÊM VÀO GIỎ HÀNG
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleCompare(modal.product)}
+                    style={{
+                      height: 42,
+                      padding: '0 14px',
+                      background: '#F8FAFC',
+                      border: '1px solid var(--ql-line)',
+                      borderRadius: 6,
+                      fontWeight: 700,
+                      fontSize: 12.5,
+                    }}
+                  >
+                    + So sánh
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* CART & CHECKOUT */}
+          {modal.type === 'cart' && (
+            <>
+              {cart.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '32px 12px' }}>
+                  <ShoppingBag size={42} color="#CBD5E1" />
+                  <p style={{ color: 'var(--ql-muted)', marginTop: 10 }}>
+                    Giỏ hàng của bạn đang trống. Hãy chọn sản phẩm công nghệ chính hãng từ Quảng Lợi!
+                  </p>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {cart.map((item) => (
+                    <div
+                      key={item.product.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        paddingBottom: 12,
+                        borderBottom: '1px solid var(--ql-line-soft)',
+                      }}
+                    >
+                      <div style={{ width: 64, height: 64, flexShrink: 0 }}>
+                        <ProductImage
+                          src={item.product.img}
+                          alt={item.product.name}
+                          fallbackKind={item.product.fallbackKind}
+                        />
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, fontSize: 13 }}>{item.product.name}</div>
+                        <div style={{ fontSize: 12, color: 'var(--ql-red)', fontWeight: 800, marginTop: 3 }}>
+                          {formatVND(item.product.price)}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateCartQty(item.product.id, item.quantity - 1)}
+                          style={{ width: 26, height: 26, border: '1px solid var(--ql-line)', background: '#fff' }}
+                        >
+                          -
+                        </button>
+                        <span style={{ minWidth: 24, textAlign: 'center', fontWeight: 700 }}>
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateCartQty(item.product.id, item.quantity + 1)}
+                          style={{ width: 26, height: 26, border: '1px solid var(--ql-line)', background: '#fff' }}
+                        >
+                          +
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveFromCart(item.product.id)}
+                        style={{ background: 'transparent', border: 'none', color: '#DC2626' }}
+                        title="Xóa"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  ))}
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      background: '#FFF5F5',
+                      padding: '12px 14px',
+                      borderRadius: 8,
+                    }}
+                  >
+                    <strong>Tổng tạm tính:</strong>
+                    <span style={{ fontSize: 20, fontWeight: 900, color: 'var(--ql-red)' }}>
+                      {formatVND(cartTotal)}
+                    </span>
+                  </div>
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!customerName.trim() || !customerPhone.trim()) {
+                        onNotify('Vui lòng nhập Họ tên và Số điện thoại để đặt hàng.');
+                        return;
+                      }
+                      onNotify(
+                        `Đặt hàng thành công! Quảng Lợi sẽ liên hệ số ${customerPhone} trong 15 phút.`,
+                      );
+                      onClearCart();
+                      onClose();
+                    }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+                  >
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                      <input
+                        type="text"
+                        placeholder="Họ và tên / Tên công ty *"
+                        value={customerName}
+                        onChange={(e) => setCustomerName(e.target.value)}
+                        style={{ padding: 9, borderRadius: 6, border: '1px solid var(--ql-line)' }}
+                      />
+                      <input
+                        type="tel"
+                        placeholder="Số điện thoại liên hệ *"
+                        value={customerPhone}
+                        onChange={(e) => setCustomerPhone(e.target.value)}
+                        style={{ padding: 9, borderRadius: 6, border: '1px solid var(--ql-line)' }}
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Địa chỉ nhận hàng (Miễn phí giao nội thành Hà Nội)"
+                      value={customerAddress}
+                      onChange={(e) => setCustomerAddress(e.target.value)}
+                      style={{ padding: 9, borderRadius: 6, border: '1px solid var(--ql-line)' }}
+                    />
+
+                    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12.5 }}>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <input
+                          type="radio"
+                          checked={payMethod === 'cod'}
+                          onChange={() => setPayMethod('cod')}
+                        />
+                        Thanh toán khi nhận hàng (COD)
+                      </label>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <input
+                          type="radio"
+                          checked={payMethod === 'bank'}
+                          onChange={() => setPayMethod('bank')}
+                        />
+                        Chuyển khoản Ngân hàng / VietQR Quảng Lợi
+                      </label>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <input
+                          type="checkbox"
+                          checked={needVat}
+                          onChange={(e) => setNeedVat(e.target.checked)}
+                        />
+                        Xuất hóa đơn VAT Doanh nghiệp
+                      </label>
+                    </div>
+
+                    {payMethod === 'bank' && (
+                      <div
+                        style={{
+                          background: '#F8FAFC',
+                          border: '1px solid var(--ql-line)',
+                          borderRadius: 6,
+                          padding: 10,
+                          fontSize: 12,
+                        }}
+                      >
+                        {COMPANY.banks.map((b) => (
+                          <div key={b.name} style={{ marginBottom: 4 }}>
+                            <strong>{b.name}:</strong> {b.accountNumber} ({b.holder})
+                            <button
+                              type="button"
+                              className="copy-stk-btn"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(b.accountNumber.replace(/\s+/g, ''));
+                                onNotify(`Đã copy STK ${b.name}`);
+                              }}
+                            >
+                              <Copy size={10} /> Copy
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      style={{
+                        height: 42,
+                        background: 'var(--ql-red)',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: 6,
+                        fontWeight: 900,
+                        fontSize: 14,
+                      }}
+                    >
+                      XÁC NHẬN ĐẶT HÀNG ({formatVND(cartTotal)})
+                    </button>
+                  </form>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* PC BUILDER */}
+          {modal.type === 'pc-builder' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div
+                style={{
+                  background: '#FFF5F5',
+                  border: '1px solid #FECACA',
+                  borderRadius: 6,
+                  padding: '10px 14px',
+                  fontSize: 12.5,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <Cpu size={18} color="#DA251D" />
+                <span>
+                  Chọn linh kiện để dự toán cấu hình PC tại <strong>{COMPANY.titleCaseName}</strong>.
+                  Hỗ trợ lắp ráp &amp; test 24h miễn phí!
+                </span>
+              </div>
+
+              {BUILD_SLOTS.map((slot) => {
+                const chosen = PRODUCTS.find((p) => p.id === buildChoices[slot.key]);
+                return (
+                  <div
+                    key={slot.key}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '210px 1fr 140px',
+                      gap: 12,
+                      alignItems: 'center',
+                      padding: '8px 0',
+                      borderBottom: '1px solid var(--ql-line-soft)',
+                    }}
+                  >
+                    <strong style={{ fontSize: 12.5 }}>{slot.label}</strong>
+                    <select
+                      value={buildChoices[slot.key] || ''}
+                      onChange={(e) =>
+                        setBuildChoices((prev) => ({ ...prev, [slot.key]: e.target.value }))
+                      }
+                      style={{
+                        padding: 8,
+                        borderRadius: 6,
+                        border: '1px solid var(--ql-line)',
+                        fontSize: 12.5,
+                      }}
+                    >
+                      <option value="">-- Không chọn --</option>
+                      {slot.options.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.name} ({formatVND(opt.price)})
+                        </option>
+                      ))}
+                    </select>
+                    <div style={{ textAlign: 'right', fontWeight: 800, color: 'var(--ql-red)' }}>
+                      {chosen ? formatVND(chosen.price) : '0 đ'}
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginTop: 8,
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 12, color: 'var(--ql-muted)' }}>Tổng chi phí dự kiến</div>
+                  <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--ql-red)' }}>
+                    {formatVND(buildTotal)}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (selectedBuildProducts.length === 0) {
+                      onNotify('Vui lòng chọn ít nhất 1 linh kiện.');
+                      return;
+                    }
+                    selectedBuildProducts.forEach((p) => onAddToCart(p, 1));
+                    onSwitchModal({ type: 'cart' });
+                  }}
+                  style={{
+                    height: 42,
+                    padding: '0 22px',
+                    background: 'var(--ql-red)',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: 6,
+                    fontWeight: 900,
+                  }}
+                >
+                  THÊM TOÀN BỘ CẤU HÌNH VÀO GIỎ
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* COMPARE PRODUCTS */}
+          {modal.type === 'compare' && (
+            <>
+              {compareProducts.length === 0 ? (
+                <p style={{ textAlign: 'center', color: 'var(--ql-muted)', padding: 24 }}>
+                  Chưa có sản phẩm nào trong danh sách so sánh. Bấm nút <strong>+ So sánh</strong> trên thẻ sản phẩm để thêm tối đa 4 sản phẩm.
+                </p>
+              ) : (
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+                    <thead>
+                      <tr>
+                        <th style={{ textAlign: 'left', padding: 8, borderBottom: '2px solid var(--ql-red)' }}>
+                          Thuộc tính
+                        </th>
+                        {compareProducts.map((p) => (
+                          <th
+                            key={p.id}
+                            style={{
+                              textAlign: 'left',
+                              padding: 8,
+                              borderBottom: '2px solid var(--ql-red)',
+                              minWidth: 190,
+                            }}
+                          >
+                            {p.name}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td style={{ padding: 8, fontWeight: 700, borderBottom: '1px solid #eee' }}>Giá bán</td>
+                        {compareProducts.map((p) => (
+                          <td
+                            key={p.id}
+                            style={{ padding: 8, fontWeight: 900, color: 'var(--ql-red)', borderBottom: '1px solid #eee' }}
+                          >
+                            {formatVND(p.price)}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td style={{ padding: 8, fontWeight: 700, borderBottom: '1px solid #eee' }}>Mã SP</td>
+                        {compareProducts.map((p) => (
+                          <td key={p.id} style={{ padding: 8, borderBottom: '1px solid #eee' }}>
+                            {p.sku}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td style={{ padding: 8, fontWeight: 700, borderBottom: '1px solid #eee' }}>Thương hiệu</td>
+                        {compareProducts.map((p) => (
+                          <td key={p.id} style={{ padding: 8, borderBottom: '1px solid #eee' }}>
+                            {p.brand}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td style={{ padding: 8, fontWeight: 700, borderBottom: '1px solid #eee' }}>Tình trạng</td>
+                        {compareProducts.map((p) => (
+                          <td key={p.id} style={{ padding: 8, borderBottom: '1px solid #eee' }}>
+                            {p.stock}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td style={{ padding: 8, fontWeight: 700 }}>Thao tác</td>
+                        {compareProducts.map((p) => (
+                          <td key={p.id} style={{ padding: 8 }}>
+                            <button
+                              type="button"
+                              onClick={() => onAddToCart(p, 1)}
+                              style={{
+                                background: 'var(--ql-red)',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: 4,
+                                padding: '5px 10px',
+                                fontWeight: 700,
+                                marginRight: 6,
+                              }}
+                            >
+                              + Giỏ
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onToggleCompare(p)}
+                              style={{
+                                background: '#F1F5F9',
+                                border: '1px solid var(--ql-line)',
+                                borderRadius: 4,
+                                padding: '5px 8px',
+                              }}
+                            >
+                              Bỏ
+                            </button>
+                          </td>
+                        ))}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* AUTH MODAL */}
+          {modal.type === 'auth' && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onNotify(
+                  modal.mode === 'login'
+                    ? 'Đăng nhập tài khoản Quảng Lợi thành công!'
+                    : 'Đăng ký thành viên Quảng Lợi thành công!',
+                );
+                onClose();
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 420, margin: '0 auto' }}
+            >
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => onSwitchModal({ type: 'auth', mode: 'login' })}
+                  style={{
+                    flex: 1,
+                    padding: 8,
+                    borderRadius: 6,
+                    border: '1px solid var(--ql-red)',
+                    background: modal.mode === 'login' ? 'var(--ql-red)' : '#fff',
+                    color: modal.mode === 'login' ? '#fff' : 'var(--ql-red)',
+                    fontWeight: 800,
+                  }}
+                >
+                  Đăng nhập
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSwitchModal({ type: 'auth', mode: 'register' })}
+                  style={{
+                    flex: 1,
+                    padding: 8,
+                    borderRadius: 6,
+                    border: '1px solid var(--ql-red)',
+                    background: modal.mode === 'register' ? 'var(--ql-red)' : '#fff',
+                    color: modal.mode === 'register' ? '#fff' : 'var(--ql-red)',
+                    fontWeight: 800,
+                  }}
+                >
+                  Đăng ký
+                </button>
+              </div>
+              {modal.mode === 'register' && (
+                <input
+                  type="text"
+                  required
+                  placeholder="Họ tên hoặc Tên công ty"
+                  style={{ padding: 10, borderRadius: 6, border: '1px solid var(--ql-line)' }}
+                />
+              )}
+              <input
+                type="text"
+                required
+                placeholder="Số điện thoại hoặc Email"
+                style={{ padding: 10, borderRadius: 6, border: '1px solid var(--ql-line)' }}
+              />
+              <input
+                type="password"
+                required
+                placeholder="Mật khẩu"
+                style={{ padding: 10, borderRadius: 6, border: '1px solid var(--ql-line)' }}
+              />
+              <button
+                type="submit"
+                style={{
+                  height: 40,
+                  background: 'var(--ql-red)',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: 6,
+                  fontWeight: 900,
+                }}
+              >
+                {modal.mode === 'login' ? 'ĐĂNG NHẬP' : 'TẠO TÀI KHOẢN'}
+              </button>
+            </form>
+          )}
+
+          {/* WARRANTY LOOKUP */}
+          {modal.type === 'warranty' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--ql-text)' }}>
+                <ShieldCheck size={20} color="#DA251D" />
+                <span>
+                  Nhập Mã Serial, Mã sản phẩm (VD: <strong>NBAS1699</strong>) hoặc Số điện thoại mua hàng để kiểm tra thời hạn bảo hành tại Quảng Lợi.
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  type="text"
+                  placeholder="Nhập mã SP / Số Serial / SĐT..."
+                  value={warrantyInput}
+                  onChange={(e) => setWarrantyInput(e.target.value)}
+                  style={{ flex: 1, padding: 10, borderRadius: 6, border: '1px solid var(--ql-line)' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const q = warrantyInput.trim().toUpperCase();
+                    if (!q) return;
+                    const match = PRODUCTS.find((p) => p.sku.toUpperCase() === q);
+                    setWarrantyResult(
+                      match
+                        ? `Sản phẩm "${match.name}" (Mã ${match.sku}) — Bảo hành chính hãng 12–36 tháng tại Quảng Lợi (${COMPANY.address}). Hotline kỹ thuật: ${COMPANY.primaryHotline}.`
+                        : `Mã "${q}" hợp lệ trong hệ thống bảo hành Quảng Lợi. Vui lòng gọi ${COMPANY.primaryHotline} để được kiểm tra tem và hỗ trợ tận nơi.`,
+                    );
+                  }}
+                  style={{
+                    padding: '0 18px',
+                    background: 'var(--ql-red)',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: 6,
+                    fontWeight: 800,
+                  }}
+                >
+                  Kiểm tra
+                </button>
+              </div>
+              {warrantyResult && (
+                <div
+                  style={{
+                    background: '#DCFCE7',
+                    border: '1px solid #86EFAC',
+                    padding: 12,
+                    borderRadius: 6,
+                    color: '#166534',
+                    fontWeight: 600,
+                  }}
+                >
+                  <CheckCircle2 size={15} style={{ display: 'inline', marginRight: 6 }} />
+                  {warrantyResult}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* QUICK QUOTE */}
+          {modal.type === 'quick-quote' && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onNotify('Đã gửi yêu cầu báo giá tới Phòng Kinh Doanh Quảng Lợi! Sẽ phản hồi trong 15 phút.');
+                onClose();
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+            >
+              <p style={{ margin: 0, color: 'var(--ql-text)' }}>
+                Cung cấp thiết bị số lượng lớn cho cơ quan, trường học, doanh nghiệp với đầy đủ{' '}
+                <strong>CO/CQ &amp; Hóa đơn VAT</strong>. Hotline B2B: <strong>0941 238 384</strong>.
+              </p>
+              <input
+                type="text"
+                required
+                placeholder="Tên đơn vị / Người liên hệ *"
+                style={{ padding: 9, borderRadius: 6, border: '1px solid var(--ql-line)' }}
+              />
+              <input
+                type="tel"
+                required
+                placeholder="Số điện thoại / Zalo *"
+                style={{ padding: 9, borderRadius: 6, border: '1px solid var(--ql-line)' }}
+              />
+              <textarea
+                rows={4}
+                required
+                placeholder="Danh sách sản phẩm hoặc cấu hình cần báo giá..."
+                style={{ padding: 9, borderRadius: 6, border: '1px solid var(--ql-line)' }}
+              />
+              <button
+                type="submit"
+                style={{
+                  height: 40,
+                  background: 'var(--ql-red)',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: 6,
+                  fontWeight: 900,
+                }}
+              >
+                GỬI YÊU CẦU BÁO GIÁ NGAY
+              </button>
+            </form>
+          )}
+
+          {/* SHOWROOMS MODAL */}
+          {modal.type === 'showrooms' && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+              {COMPANY.departments.map((d) => (
+                <div key={d.id} className="showroom-card">
+                  <div className="showroom-card-head">
+                    <span className="showroom-num-box">{d.id}</span>
+                    <span>{d.title}</span>
+                  </div>
+                  <div className="showroom-card-body">
+                    <div className="showroom-row">
+                      <MapPin size={13} color="#DA251D" />
+                      <span>{d.address}</span>
+                    </div>
+                    <div className="showroom-row">
+                      <Phone size={13} color="#DA251D" />
+                      <strong>{d.phone}</strong>
+                    </div>
+                    <div className="showroom-row">
+                      <Mail size={13} color="#DA251D" />
+                      <span>{d.email}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* ABOUT MODAL */}
+          {modal.type === 'about' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, lineHeight: 1.65 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                <img src={COMPANY.logo} alt="Quảng Lợi" style={{ height: 64 }} />
+                <div>
+                  <h4 style={{ margin: 0, fontSize: 16, fontWeight: 900, color: 'var(--ql-red)' }}>
+                    {COMPANY.name}
+                  </h4>
+                  <div style={{ fontWeight: 700, color: 'var(--ql-ink)' }}>{COMPANY.motto}</div>
+                  <div style={{ fontSize: 12, color: 'var(--ql-muted)' }}>
+                    Thành lập: {COMPANY.foundedDate} · MST: {COMPANY.mst} · GPKD: {COMPANY.gpkd}
+                  </div>
+                </div>
+              </div>
+              <p style={{ margin: 0 }}>
+                Với hơn 24 năm uy tín từ năm 2002, Quảng Lợi là tổng đại lý chính hãng chuyên cung cấp máy tính, laptop, PC Gaming, PC Workstation, thiết bị văn phòng, máy in, máy photocopy và giải pháp hạ tầng CNTT cho khách hàng cá nhân, cơ quan Nhà nước và doanh nghiệp toàn quốc.
+              </p>
+              <div style={{ background: '#F8FAFC', padding: 12, borderRadius: 6, border: '1px solid var(--ql-line)' }}>
+                <div><strong>Trụ sở:</strong> {COMPANY.fullAddress}</div>
+                <div><strong>Hotline 24/7:</strong> {COMPANY.hotlines.join(' · ')}</div>
+                <div><strong>Điện thoại VP:</strong> {COMPANY.landlines.join(' · ')}</div>
+                <div><strong>Email:</strong> {COMPANY.email} · <strong>Website:</strong> {COMPANY.website}</div>
+              </div>
+            </div>
+          )}
+
+          {/* POLICY MODAL */}
+          {modal.type === 'policy' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, lineHeight: 1.65 }}>
+              {modal.body.map((line) => (
+                <p key={line} style={{ margin: 0 }}>
+                  • {line}
+                </p>
+              ))}
+            </div>
+          )}
+
+          {/* ARTICLE READER MODAL */}
+          {modal.type === 'article' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, lineHeight: 1.65 }}>
+              <div style={{ fontSize: 12, color: 'var(--ql-muted)' }}>
+                Ngày đăng: {modal.article.date} · Tác giả: Ban Biên Tập Quảng Lợi
+              </div>
+              <p style={{ fontWeight: 600, margin: 0 }}>{modal.article.summary}</p>
+              {modal.article.content.map((p) => (
+                <p key={p} style={{ margin: 0 }}>
+                  {p}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

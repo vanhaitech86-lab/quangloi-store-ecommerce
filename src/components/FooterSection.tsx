@@ -1,0 +1,529 @@
+import React, { useState } from 'react';
+import {
+  Truck,
+  RefreshCw,
+  CreditCard,
+  Headphones,
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  Smartphone,
+  MessageCircle,
+} from 'lucide-react';
+import { COMPANY } from '../data/company';
+import { POPULAR_SEARCH_TAGS } from '../data/categories';
+import { PROMO_NEWS, FEATURED_NEWS, POLICIES_CONTENT } from '../data/news';
+import { ActiveModal } from '../types';
+
+interface FooterSectionProps {
+  onSearchTag: (tag: string) => void;
+  onOpenModal: (modal: ActiveModal) => void;
+  onNotify: (msg: string) => void;
+}
+
+export const FooterSection: React.FC<FooterSectionProps> = ({
+  onSearchTag,
+  onOpenModal,
+  onNotify,
+}) => {
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+
+  const handleNewsletter = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim() || !newsletterEmail.includes('@')) {
+      onNotify('Vui lòng nhập địa chỉ email hợp lệ.');
+      return;
+    }
+    onNotify(`Đã đăng ký nhận bản tin khuyến mại Quảng Lợi cho ${newsletterEmail}!`);
+    setNewsletterEmail('');
+  };
+
+  const openPolicy = (title: string) => {
+    const body = POLICIES_CONTENT[title] || [
+      `Thông tin chi tiết về "${title}" được áp dụng theo quy chuẩn phục vụ chính hãng của ${COMPANY.titleCaseName}.`,
+      `Mọi thắc mắc vui lòng liên hệ Hotline tư vấn 24/7: ${COMPANY.primaryHotline} hoặc email ${COMPANY.email}.`,
+    ];
+    onOpenModal({ type: 'policy', title, body });
+  };
+
+  return (
+    <footer>
+      {/* Footer Top Bar */}
+      <div className="footer-top-bar">
+        <div className="container-1240 footer-top-grid">
+          <div>
+            <h4 className="footer-top-title">KẾT NỐI VỚI CHÚNG TÔI</h4>
+            <div className="social-circles">
+              <a
+                href={COMPANY.socials.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-circle-link"
+                style={{ background: '#1877F2' }}
+                title="Fanpage Facebook Quảng Lợi"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+                </svg>
+              </a>
+              <a
+                href={COMPANY.socials.zalo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-circle-link"
+                style={{ background: '#0068FF' }}
+                title="Zalo OA Quảng Lợi"
+              >
+                Zalo
+              </a>
+              <a
+                href={COMPANY.socials.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-circle-link"
+                style={{ background: '#FF0000' }}
+                title="Kênh YouTube Quảng Lợi"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46A2.75 2.75 0 0 0 2.42 7.2 28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81zM10 15V9l5.2 3-5.2 3z" />
+                </svg>
+              </a>
+              <a
+                href={COMPANY.socials.maps}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-circle-link"
+                style={{ background: '#DA251D' }}
+                title="Bản đồ Trụ sở Quảng Lợi"
+              >
+                <MapPin size={17} />
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <h4 className="footer-top-title">CHẤP NHẬN THANH TOÁN</h4>
+            <div className="payment-pills">
+              <span className="payment-pill">TIỀN MẶT</span>
+              <span className="payment-pill">VIETQR</span>
+              <span className="payment-pill">TECHCOMBANK</span>
+              <span className="payment-pill">VIETCOMBANK</span>
+              <span className="payment-pill">VISA / MASTER</span>
+              <span className="payment-pill">TRẢ GÓP 0%</span>
+              <span className="payment-pill">HÓA ĐƠN VAT</span>
+            </div>
+          </div>
+
+          <div>
+            <h4 className="footer-top-title">
+              MỜI BẠN NHẬP EMAIL ĐỂ NHẬN THÔNG TIN KHUYẾN MÃI
+            </h4>
+            <form className="newsletter-form" onSubmit={handleNewsletter}>
+              <input
+                type="email"
+                placeholder="Nhập email của bạn..."
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+              />
+              <button type="submit">GỬI</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      {/* Popular Searches & 2-Column News */}
+      <div className="bottom-discovery-section" id="news-block">
+        <div className="container-1240">
+          <div className="popular-tags-row">
+            <h4 className="popular-tags-heading">Tìm kiếm nhiều</h4>
+            <div className="popular-tags-list">
+              {POPULAR_SEARCH_TAGS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  className="popular-tag-chip"
+                  onClick={() => onSearchTag(tag)}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="news-2-cols">
+            <div className="news-col-card">
+              <h4 className="news-col-title">
+                <span>TIN KHUYẾN MẠI MỚI</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ql-muted)' }}>
+                  QUẢNG LỢI NEWS
+                </span>
+              </h4>
+              {PROMO_NEWS.map((art) => (
+                <button
+                  key={art.id}
+                  type="button"
+                  className="news-item-row"
+                  onClick={() => onOpenModal({ type: 'article', article: art })}
+                >
+                  <img
+                    src={art.img}
+                    alt={art.title}
+                    className="news-item-thumb"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = './images/products/gaming-laptop.jpg';
+                    }}
+                  />
+                  <div>
+                    <div className="news-item-title">{art.title}</div>
+                    <div style={{ fontSize: 11, color: 'var(--ql-muted)', marginTop: 2 }}>
+                      {art.date}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="news-col-card">
+              <h4 className="news-col-title">
+                <span>TIN NỔI BẬT TRONG NGÀY</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ql-muted)' }}>
+                  CÔNG NGHỆ &amp; DOANH NGHIỆP
+                </span>
+              </h4>
+              {FEATURED_NEWS.map((art) => (
+                <button
+                  key={art.id}
+                  type="button"
+                  className="news-item-row"
+                  onClick={() => onOpenModal({ type: 'article', article: art })}
+                >
+                  <img
+                    src={art.img}
+                    alt={art.title}
+                    className="news-item-thumb"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = './images/products/pc-gaming.jpg';
+                    }}
+                  />
+                  <div>
+                    <div className="news-item-title">{art.title}</div>
+                    <div style={{ fontSize: 11, color: 'var(--ql-muted)', marginTop: 2 }}>
+                      {art.date}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 4-Column Service Guarantee Bar */}
+      <div className="guarantees-bar">
+        <div className="container-1240 guarantees-4-grid">
+          <div className="guarantee-item">
+            <div className="guarantee-ico">
+              <Truck size={22} />
+            </div>
+            <div className="guarantee-text">
+              <strong>CHÍNH SÁCH GIAO HÀNG</strong>
+              <span>Miễn phí giao &amp; lắp đặt nội thành Hà Nội</span>
+            </div>
+          </div>
+          <div className="guarantee-item">
+            <div className="guarantee-ico">
+              <RefreshCw size={22} />
+            </div>
+            <div className="guarantee-text">
+              <strong>ĐỔI MỚI 15 NGÀY ĐẦU</strong>
+              <span>Áp dụng sản phẩm chính hãng nguyên tem</span>
+            </div>
+          </div>
+          <div className="guarantee-item">
+            <div className="guarantee-ico">
+              <CreditCard size={22} />
+            </div>
+            <div className="guarantee-text">
+              <strong>THANH TOÁN TIỆN LỢI</strong>
+              <span>Tiền mặt, VietQR, CK ngân hàng, trả góp 0%</span>
+            </div>
+          </div>
+          <div className="guarantee-item">
+            <div className="guarantee-ico">
+              <Headphones size={22} />
+            </div>
+            <div className="guarantee-text">
+              <strong>HỖ TRỢ NHIỆT TÌNH</strong>
+              <span>Hotline tư vấn kỹ thuật 24/7: {COMPANY.primaryHotline}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Showrooms, Departments & Bank Info Cards (Numbered An Phat Style) */}
+      <div className="showrooms-section">
+        <div className="container-1240 showrooms-3-grid">
+          {COMPANY.departments.map((dept) => {
+            const isBank = dept.phone.startsWith('STK:');
+            const rawStk = isBank ? dept.phone.replace('STK:', '').trim() : '';
+            return (
+              <div key={dept.id} className="showroom-card">
+                <div className="showroom-card-head">
+                  <span className="showroom-num-box">{dept.id}</span>
+                  <span>{dept.title}</span>
+                </div>
+                <div className="showroom-card-body">
+                  <div className="showroom-row">
+                    <MapPin size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                    <div>
+                      <span>{dept.address}</span>{' '}
+                      <a
+                        href={COMPANY.socials.maps}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="showroom-map-link"
+                      >
+                        [ Xem đường đi ]
+                      </a>
+                    </div>
+                  </div>
+                  <div className="showroom-row">
+                    <Phone size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                    <div>
+                      <strong>{isBank ? dept.phone : `Điện thoại: ${dept.phone}`}</strong>
+                      {isBank && (
+                        <button
+                          type="button"
+                          className="copy-stk-btn"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(rawStk.replace(/\s+/g, ''));
+                            onNotify(`Đã sao chép STK ${rawStk}`);
+                          }}
+                        >
+                          Copy
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="showroom-row">
+                    <MessageCircle size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                    <span>Hotline: {dept.hotline}</span>
+                  </div>
+                  <div className="showroom-row">
+                    <Mail size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                    <a href={`mailto:${dept.email}`}>Email: {dept.email}</a>
+                  </div>
+                  <div className="showroom-row">
+                    <Clock size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                    <span>{dept.hours}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4-Column Footer Links */}
+      <div className="main-footer">
+        <div className="container-1240 footer-4-grid">
+          <div>
+            <h4 className="footer-col-title">THÔNG TIN CHUNG</h4>
+            <ul className="footer-link-list">
+              <li>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => onOpenModal({ type: 'about' })}
+                >
+                  Giới thiệu về Quảng Lợi
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() =>
+                    document.getElementById('news-block')?.scrollIntoView({ behavior: 'smooth' })
+                  }
+                >
+                  Tin tức
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => openPolicy('Tuyển dụng tại Quảng Lợi')}
+                >
+                  Tuyển dụng
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => onOpenModal({ type: 'quick-quote' })}
+                >
+                  Liên hệ - góp ý - báo giá
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => openPolicy('Chính sách cho doanh nghiệp')}
+                >
+                  Khách hàng doanh nghiệp
+                </button>
+              </li>
+            </ul>
+            <div className="footer-bct-row">
+              <img
+                src={COMPANY.bctBadge}
+                alt="Đã thông báo Bộ Công Thương"
+                style={{ height: 48, width: 'auto' }}
+              />
+              <img
+                src={COMPANY.logo}
+                alt="Quảng Lợi"
+                style={{ height: 42, width: 'auto' }}
+              />
+            </div>
+          </div>
+
+          <div>
+            <h4 className="footer-col-title">HỖ TRỢ KHÁCH HÀNG</h4>
+            <ul className="footer-link-list">
+              {[
+                'Hướng dẫn mua hàng trực tuyến',
+                'Hướng dẫn thanh toán',
+                'Hướng dẫn mua hàng trả góp',
+                'In hóa đơn điện tử',
+              ].map((lbl) => (
+                <li key={lbl}>
+                  <button
+                    type="button"
+                    className="footer-link-btn"
+                    onClick={() => openPolicy(lbl)}
+                  >
+                    {lbl}
+                  </button>
+                </li>
+              ))}
+              <li>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => onOpenModal({ type: 'warranty' })}
+                >
+                  Tra cứu bảo hành
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="footer-col-title">CHÍNH SÁCH CHUNG</h4>
+            <ul className="footer-link-list">
+              {[
+                'Chính sách giao hàng',
+                'Chính sách bảo hành',
+                'Chính sách thanh toán',
+                'Chính sách về giá',
+                'Chính sách kiểm hàng',
+                'Bảo mật thông tin khách hàng',
+                'Chính sách cho doanh nghiệp',
+                'Quy trình tiếp nhận và giải quyết khiếu nại',
+              ].map((lbl) => (
+                <li key={lbl}>
+                  <button
+                    type="button"
+                    className="footer-link-btn"
+                    onClick={() => openPolicy(lbl)}
+                  >
+                    {lbl}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="mobile-view-pill"
+              onClick={() =>
+                onNotify('Giao diện đã tự động tối ưu Responsive cho mọi thiết bị di động & máy tính!')
+              }
+            >
+              <Smartphone size={14} />
+              Xem giao diện mobile
+            </button>
+          </div>
+
+          <div>
+            <h4 className="footer-col-title">TỔNG ĐÀI HỖ TRỢ</h4>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="footer-hotline-line">
+                <Phone size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                <span>
+                  Hotline tư vấn 24/7: <strong>{COMPANY.hotlines[0]}</strong>
+                </span>
+              </div>
+              <div className="footer-hotline-line">
+                <Phone size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                <span>
+                  Kinh doanh &amp; Dự án: <strong>{COMPANY.hotlines[1]}</strong>
+                </span>
+              </div>
+              <div className="footer-hotline-line">
+                <Phone size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                <span>
+                  Hỗ trợ kỹ thuật: <strong>{COMPANY.hotlines[2]}</strong>
+                </span>
+              </div>
+              <div className="footer-hotline-line">
+                <Phone size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                <span>
+                  Điện thoại VP: <strong>{COMPANY.landlines.join(' · ')}</strong>
+                </span>
+              </div>
+              <div className="footer-hotline-line">
+                <Mail size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                <span>
+                  Email: <strong>{COMPANY.email}</strong>
+                </span>
+              </div>
+              <div className="footer-hotline-line">
+                <MapPin size={13} color="#DA251D" style={{ marginTop: 2, flexShrink: 0 }} />
+                <span>
+                  Website: <strong>{COMPANY.website}</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Legal Bar */}
+      <div className="footer-legal-bar">
+        <div className="container-1240 footer-legal-inner">
+          <div>
+            <div style={{ fontWeight: 900, color: '#fff', fontSize: 13.5, marginBottom: 4 }}>
+              {COMPANY.name}
+            </div>
+            <div>
+              Mã số thuế: <strong>{COMPANY.mst}</strong> · Giấy chứng nhận ĐKDN số{' '}
+              <strong>{COMPANY.gpkd}</strong> cấp ngày {COMPANY.foundedDate} · Phương châm:{' '}
+              <span style={{ color: '#FDE047' }}>{COMPANY.motto}</span>
+            </div>
+            <div>
+              Địa chỉ: {COMPANY.fullAddress} · Điện thoại: {COMPANY.landlines[0]} · Email:{' '}
+              {COMPANY.email}
+            </div>
+            <div style={{ marginTop: 4, color: '#94A3B8' }}>{COMPANY.copyright}</div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};

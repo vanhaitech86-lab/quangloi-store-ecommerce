@@ -1,0 +1,173 @@
+import React, { useState } from 'react';
+import { ChevronLeft, ChevronRight, Flame } from 'lucide-react';
+import { BESTSELLER_TABS, CATEGORY_BLOCKS } from '../data/categories';
+import { PRODUCTS, getProductsForBlock } from '../data/products';
+import { Product } from '../types';
+import { ProductCard } from './ProductCard';
+
+interface CategoryBlocksProps {
+  compareIds: string[];
+  onOpenDetail: (p: Product) => void;
+  onAddToCart: (p: Product) => void;
+  onToggleCompare: (p: Product) => void;
+  onViewAllCategory: (catId: string, subLink?: string) => void;
+}
+
+export const CategoryBlocks: React.FC<CategoryBlocksProps> = ({
+  compareIds,
+  onOpenDetail,
+  onAddToCart,
+  onToggleCompare,
+  onViewAllCategory,
+}) => {
+  const [activeBestsellerTab, setActiveBestsellerTab] = useState(BESTSELLER_TABS[0].id);
+  const [subFilterMap, setSubFilterMap] = useState<Record<string, string>>({});
+  const [carouselOffsetMap, setCarouselOffsetMap] = useState<Record<string, number>>({});
+
+  const bestsellerProducts = React.useMemo(() => {
+    const matched = PRODUCTS.filter((p) => p.bestsellerTabs?.includes(activeBestsellerTab));
+    if (matched.length >= 10) return matched.slice(0, 10);
+    const others = PRODUCTS.filter((p) => !matched.includes(p));
+    return [...matched, ...others].slice(0, 10);
+  }, [activeBestsellerTab]);
+
+  return (
+    <>
+      {/* TOP SẢN PHẨM BÁN CHẠY */}
+      <section className="bestsale-box" id="bestsale-block">
+        <div className="bestsale-header">
+          <div className="bestsale-heading">
+            <Flame size={19} fill="#FDE047" color="#FDE047" />
+            TOP SẢN PHẨM BÁN CHẠY
+          </div>
+          <div className="bestsale-tabs">
+            {BESTSELLER_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`bestsale-tab ${activeBestsellerTab === tab.id ? 'active' : ''}`}
+                onClick={() => setActiveBestsellerTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="products-5-grid">
+          {bestsellerProducts.map((product) => (
+            <ProductCard
+              key={`bs-${product.id}`}
+              product={product}
+              isCompared={compareIds.includes(product.id)}
+              onOpenDetail={onOpenDetail}
+              onAddToCart={onAddToCart}
+              onToggleCompare={onToggleCompare}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* ALL 13 CATEGORY SHOWCASE BLOCKS */}
+      {CATEGORY_BLOCKS.map((block) => {
+        const activeSub = subFilterMap[block.id] || 'Tất cả';
+        const items = getProductsForBlock(block.categoryId, activeSub);
+        const offset = carouselOffsetMap[block.id] || 0;
+        const visibleCount = Math.min(5, items.length);
+        const displayItems =
+          items.length <= 5
+            ? items
+            : Array.from({ length: visibleCount }).map(
+                (_, idx) => items[(offset + idx) % items.length],
+              );
+
+        return (
+          <section key={block.id} className="cat-block" id={`block-${block.id}`}>
+            <div className="cat-block-head">
+              <div className="cat-block-head-left">
+                <div className="cat-slanted-title">{block.title}</div>
+                {block.subLinks.length > 0 && (
+                  <div className="cat-sublinks">
+                    {block.subLinks.map((sub) => (
+                      <button
+                        key={sub}
+                        type="button"
+                        className={`cat-sublink-btn ${activeSub === sub ? 'active' : ''}`}
+                        onClick={() => {
+                          setSubFilterMap((prev) => ({
+                            ...prev,
+                            [block.id]: prev[block.id] === sub ? 'Tất cả' : sub,
+                          }));
+                          setCarouselOffsetMap((prev) => ({ ...prev, [block.id]: 0 }));
+                        }}
+                      >
+                        {sub}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="cat-view-all-btn"
+                onClick={() =>
+                  onViewAllCategory(block.categoryId, activeSub === 'Tất cả' ? undefined : activeSub)
+                }
+              >
+                XEM TẤT CẢ &gt;&gt;
+              </button>
+            </div>
+
+            <div className="cat-carousel-wrap">
+              {items.length > 5 && (
+                <button
+                  type="button"
+                  className="carousel-nav-btn carousel-nav-prev"
+                  aria-label={`Xem sản phẩm trước trong ${block.title}`}
+                  onClick={() =>
+                    setCarouselOffsetMap((prev) => ({
+                      ...prev,
+                      [block.id]: ((prev[block.id] || 0) - 1 + items.length) % items.length,
+                    }))
+                  }
+                >
+                  <ChevronLeft size={18} />
+                </button>
+              )}
+
+              <div className="products-5-grid" style={{ padding: 0 }}>
+                {displayItems.map((product) => (
+                  <ProductCard
+                    key={`${block.id}-${product.id}`}
+                    product={product}
+                    isCompared={compareIds.includes(product.id)}
+                    onOpenDetail={onOpenDetail}
+                    onAddToCart={onAddToCart}
+                    onToggleCompare={onToggleCompare}
+                  />
+                ))}
+              </div>
+
+              {items.length > 5 && (
+                <button
+                  type="button"
+                  className="carousel-nav-btn carousel-nav-next"
+                  aria-label={`Xem sản phẩm sau trong ${block.title}`}
+                  onClick={() =>
+                    setCarouselOffsetMap((prev) => ({
+                      ...prev,
+                      [block.id]: ((prev[block.id] || 0) + 1) % items.length,
+                    }))
+                  }
+                >
+                  <ChevronRight size={18} />
+                </button>
+              )}
+            </div>
+          </section>
+        );
+      })}
+    </>
+  );
+};
