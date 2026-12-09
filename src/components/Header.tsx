@@ -51,7 +51,6 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenModal,
   onScrollToSection,
 }) => {
-  const [showTopBanner, setShowTopBanner] = useState(true);
   const [isSticky, setIsSticky] = useState(false);
   const [showStickyCategories, setShowStickyCategories] = useState(false);
   const [showMobileCategories, setShowMobileCategories] = useState(false);
@@ -60,8 +59,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   useEffect(() => {
     const onScroll = () => {
-      setIsSticky(window.scrollY > 190);
-      if (window.scrollY <= 190) setShowStickyCategories(false);
+      setIsSticky(window.scrollY > 150);
+      if (window.scrollY <= 150) setShowStickyCategories(false);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -102,28 +101,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      {showTopBanner && (
-        <div className="top-promo-banner">
-          <div className="top-promo-inner">
-            <span className="top-promo-title">
-              QUẢNG LỢI <span>LUXURY TECH & OFFICE</span> STORE
-            </span>
-            <span className="top-promo-pill">
-              <MapPin size={13} />
-              Tổng đại lý chính hãng từ 2002 · C11 Lô 9 KĐT Mới Định Công, Hà Nội
-            </span>
-          </div>
-          <button
-            type="button"
-            className="top-promo-close"
-            aria-label="Đóng banner khuyến mại"
-            onClick={() => setShowTopBanner(false)}
-          >
-            <X size={13} />
-          </button>
-        </div>
-      )}
-
       <header className="site-header">
         {/* Utility Top Bar */}
         <div className="header-topbar">
