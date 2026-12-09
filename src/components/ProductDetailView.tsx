@@ -27,6 +27,7 @@ import { PRODUCTS, formatVND } from '../data/products';
 import { getDetailedProductContent } from '../utils/productSpecs';
 import { ProductImage } from './ProductImage';
 import { ProductCard } from './ProductCard';
+import { useResponsiveCols } from '../hooks/useResponsiveCols';
 
 interface ProductDetailViewProps {
   product: Product;
@@ -80,9 +81,10 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     (_, idx) => COMPANY.supportReps[(idx + repOffset) % COMPANY.supportReps.length],
   );
 
+  const { categoryVisibleCount } = useResponsiveCols();
   const relatedProducts = PRODUCTS.filter(
     (p) => p.categoryId === product.categoryId && p.id !== product.id,
-  ).slice(0, 5);
+  ).slice(0, categoryVisibleCount);
 
   const handleDownloadCatalog = () => {
     const lines = [
@@ -307,7 +309,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 <button
                   type="button"
                   className="pd-btn-quote"
-                  onClick={() => onOpenModal({ type: 'quick-quote' })}
+                  onClick={() => onOpenModal({ type: 'quick-quote', product })}
                 >
                   <FileText size={16} />
                   Nhận báo giá tốt nhất
@@ -613,6 +615,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 product={rp}
                 isCompared={compareIds.includes(rp.id)}
                 onOpenDetail={onSelectProduct}
+                onRequestQuote={(p) => onOpenModal({ type: 'quick-quote', product: p })}
                 onAddToCart={(p) => onAddToCart(p, 1)}
                 onToggleCompare={onToggleCompare}
               />

@@ -37,6 +37,7 @@ interface CatalogViewProps {
   onGoHome: () => void;
   onSelectCategory: (catId: string, sub?: string) => void;
   onOpenDetail: (p: Product) => void;
+  onRequestQuote: (p: Product) => void;
   onAddToCart: (p: Product) => void;
   onToggleCompare: (p: Product) => void;
 }
@@ -49,6 +50,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   onGoHome,
   onSelectCategory,
   onOpenDetail,
+  onRequestQuote,
   onAddToCart,
   onToggleCompare,
 }) => {
@@ -247,6 +249,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               product={p}
               isCompared={compareIds.includes(p.id)}
               onOpenDetail={onOpenDetail}
+              onRequestQuote={onRequestQuote}
               onAddToCart={onAddToCart}
               onToggleCompare={onToggleCompare}
             />

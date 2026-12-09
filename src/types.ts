@@ -97,4 +97,4 @@ export type ActiveModal =
   | { type: 'about' }
   | { type: 'policy'; title: string; body: string[] }
   | { type: 'article'; article: NewsArticle }
-  | { type: 'quick-quote' };
+  | { type: 'quick-quote'; product?: Product };

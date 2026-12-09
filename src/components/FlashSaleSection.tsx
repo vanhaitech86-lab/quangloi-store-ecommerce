@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AlarmClock, Flame, ChevronLeft, ChevronRight } from 'lucide-react';
+import { AlarmClock, Flame, ChevronLeft, ChevronRight, FileText, Eye } from 'lucide-react';
 import { PRODUCTS, formatVND } from '../data/products';
 import { Product } from '../types';
 import { ProductImage } from './ProductImage';
@@ -9,12 +9,14 @@ import { useResponsiveCols } from '../hooks/useResponsiveCols';
 
 interface FlashSaleSectionProps {
   onOpenDetail: (p: Product) => void;
+  onRequestQuote: (p: Product) => void;
   onAddToCart: (p: Product) => void;
   onViewAllFlashSale: () => void;
 }
 
 export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
   onOpenDetail,
+  onRequestQuote,
   onAddToCart,
   onViewAllFlashSale,
 }) => {
@@ -141,13 +143,24 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
               MUA GIÁ SỐC
             </button>
 
-            <button
-              type="button"
-              className="deal-view-link"
-              onClick={() => onOpenDetail(deal)}
-            >
-              Xem sản phẩm
-            </button>
+            <div className="p-card-actions-2col">
+              <button
+                type="button"
+                className="p-quote-btn"
+                onClick={() => onRequestQuote(deal)}
+              >
+                <FileText size={12} />
+                Báo giá
+              </button>
+              <button
+                type="button"
+                className="p-detail-btn"
+                onClick={() => onOpenDetail(deal)}
+              >
+                <Eye size={12} />
+                Chi tiết
+              </button>
+            </div>
           </div>
         ))}
 

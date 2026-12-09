@@ -831,6 +831,7 @@ export const Modals: React.FC<ModalsProps> = ({
           {/* QUICK QUOTE */}
           {modal.type === 'quick-quote' && (
             <form
+              key={modal.product?.id || 'generic-quote'}
               onSubmit={(e) => {
                 e.preventDefault();
                 onNotify('Đã gửi yêu cầu báo giá tới Phòng Kinh Doanh Quảng Lợi! Sẽ phản hồi trong 15 phút.');
@@ -838,6 +839,36 @@ export const Modals: React.FC<ModalsProps> = ({
               }}
               style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
             >
+              {modal.product && (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '10px 12px',
+                    background: '#FFF7F7',
+                    border: '1px solid #FECACA',
+                    borderRadius: 8,
+                  }}
+                >
+                  <div style={{ width: 56, height: 56, flexShrink: 0, background: '#fff', borderRadius: 6, padding: 4, border: '1px solid #E2E8F0' }}>
+                    <ProductImage
+                      src={modal.product.img}
+                      alt={modal.product.name}
+                      fallbackKind={modal.product.fallbackKind}
+                    />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 800, fontSize: 13, color: 'var(--ql-ink)', lineHeight: 1.35 }}>
+                      {modal.product.name}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: 'var(--ql-muted)', marginTop: 2 }}>
+                      Mã SP: <strong>{modal.product.sku}</strong> · Hãng: <strong>{modal.product.brand}</strong> · Giá tham khảo:{' '}
+                      <strong style={{ color: 'var(--ql-red)' }}>{formatVND(modal.product.price)}</strong>
+                    </div>
+                  </div>
+                </div>
+              )}
               <p style={{ margin: 0, color: 'var(--ql-text)' }}>
                 Cung cấp thiết bị số lượng lớn cho cơ quan, trường học, doanh nghiệp với đầy đủ{' '}
                 <strong>CO/CQ &amp; Hóa đơn VAT</strong>. Hotline B2B: <strong>0941 238 384</strong>.
@@ -857,6 +888,11 @@ export const Modals: React.FC<ModalsProps> = ({
               <textarea
                 rows={4}
                 required
+                defaultValue={
+                  modal.product
+                    ? `Yêu cầu báo giá sản phẩm: ${modal.product.name} (Mã SP: ${modal.product.sku}) - Số lượng: 1`
+                    : ''
+                }
                 placeholder="Danh sách sản phẩm hoặc cấu hình cần báo giá..."
                 style={{ padding: 9, borderRadius: 6, border: '1px solid var(--ql-line)' }}
               />

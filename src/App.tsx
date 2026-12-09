@@ -162,6 +162,7 @@ export function App() {
               onGoHome={handleGoHome}
               onSelectCategory={handleSelectCategory}
               onOpenDetail={handleOpenProduct}
+              onRequestQuote={(p) => setModal({ type: 'quick-quote', product: p })}
               onAddToCart={(p) => handleAddToCart(p, 1)}
               onToggleCompare={handleToggleCompare}
             />
@@ -174,6 +175,7 @@ export function App() {
 
               <FlashSaleSection
                 onOpenDetail={handleOpenProduct}
+                onRequestQuote={(p) => setModal({ type: 'quick-quote', product: p })}
                 onAddToCart={(p) => handleAddToCart(p, 1)}
                 onViewAllFlashSale={() => handleSelectCategory('laptop-van-phong')}
               />
@@ -181,6 +183,7 @@ export function App() {
               <CategoryBlocks
                 compareIds={compareIds}
                 onOpenDetail={handleOpenProduct}
+                onRequestQuote={(p) => setModal({ type: 'quick-quote', product: p })}
                 onAddToCart={(p) => handleAddToCart(p, 1)}
                 onToggleCompare={handleToggleCompare}
                 onViewAllCategory={handleSelectCategory}

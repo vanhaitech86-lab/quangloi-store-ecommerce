@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star, PlusCircle, Check, PhoneCall, ShoppingCart } from 'lucide-react';
+import { Star, PlusCircle, Check, PhoneCall, ShoppingCart, FileText, Eye } from 'lucide-react';
 import { Product } from '../types';
 import { formatVND } from '../data/products';
 import { ProductImage } from './ProductImage';
@@ -10,6 +10,7 @@ interface ProductCardProps {
   product: Product;
   isCompared: boolean;
   onOpenDetail: (p: Product) => void;
+  onRequestQuote: (p: Product) => void;
   onAddToCart: (p: Product) => void;
   onToggleCompare: (p: Product) => void;
 }
@@ -18,6 +19,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   isCompared,
   onOpenDetail,
+  onRequestQuote,
   onAddToCart,
   onToggleCompare,
 }) => {
@@ -96,37 +98,58 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       <div className="p-card-footer">
-        <button
-          type="button"
-          className={`p-compare-btn ${isCompared ? 'in-compare' : ''}`}
-          onClick={() => onToggleCompare(product)}
-        >
-          <PlusCircle size={13} />
-          {isCompared ? 'Đã chọn' : 'So sánh'}
-        </button>
+        <div className="p-card-footer-top">
+          <button
+            type="button"
+            className={`p-compare-btn ${isCompared ? 'in-compare' : ''}`}
+            onClick={() => onToggleCompare(product)}
+          >
+            <PlusCircle size={13} />
+            {isCompared ? 'Đã chọn' : 'So sánh'}
+          </button>
 
-        <span
-          className={`p-stock-label ${
-            product.stock === 'Còn hàng'
-              ? 'p-stock-in'
-              : product.stock === 'Hết hàng'
-                ? 'p-stock-out'
-                : 'p-stock-order'
-          }`}
-        >
-          {product.stock === 'Còn hàng' ? <Check size={12} /> : <PhoneCall size={11} />}
-          {product.stock}
-        </span>
+          <span
+            className={`p-stock-label ${
+              product.stock === 'Còn hàng'
+                ? 'p-stock-in'
+                : product.stock === 'Hết hàng'
+                  ? 'p-stock-out'
+                  : 'p-stock-order'
+            }`}
+          >
+            {product.stock === 'Còn hàng' ? <Check size={12} /> : <PhoneCall size={11} />}
+            {product.stock}
+          </span>
 
-        <button
-          type="button"
-          className="p-add-cart-btn"
-          title="Thêm vào giỏ hàng"
-          aria-label={`Thêm ${product.name} vào giỏ hàng`}
-          onClick={() => onAddToCart(product)}
-        >
-          <ShoppingCart size={14} />
-        </button>
+          <button
+            type="button"
+            className="p-add-cart-btn"
+            title="Thêm vào giỏ hàng"
+            aria-label={`Thêm ${product.name} vào giỏ hàng`}
+            onClick={() => onAddToCart(product)}
+          >
+            <ShoppingCart size={14} />
+          </button>
+        </div>
+
+        <div className="p-card-actions-2col">
+          <button
+            type="button"
+            className="p-quote-btn"
+            onClick={() => onRequestQuote(product)}
+          >
+            <FileText size={12} />
+            Báo giá
+          </button>
+          <button
+            type="button"
+            className="p-detail-btn"
+            onClick={() => onOpenDetail(product)}
+          >
+            <Eye size={12} />
+            Chi tiết
+          </button>
+        </div>
       </div>
     </article>
   );

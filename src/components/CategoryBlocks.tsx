@@ -9,6 +9,7 @@ import { useResponsiveCols } from '../hooks/useResponsiveCols';
 interface CategoryBlocksProps {
   compareIds: string[];
   onOpenDetail: (p: Product) => void;
+  onRequestQuote: (p: Product) => void;
   onAddToCart: (p: Product) => void;
   onToggleCompare: (p: Product) => void;
   onViewAllCategory: (catId: string, subLink?: string) => void;
@@ -17,6 +18,7 @@ interface CategoryBlocksProps {
 export const CategoryBlocks: React.FC<CategoryBlocksProps> = ({
   compareIds,
   onOpenDetail,
+  onRequestQuote,
   onAddToCart,
   onToggleCompare,
   onViewAllCategory,
@@ -63,6 +65,7 @@ export const CategoryBlocks: React.FC<CategoryBlocksProps> = ({
               product={product}
               isCompared={compareIds.includes(product.id)}
               onOpenDetail={onOpenDetail}
+              onRequestQuote={onRequestQuote}
               onAddToCart={onAddToCart}
               onToggleCompare={onToggleCompare}
             />
@@ -145,6 +148,7 @@ export const CategoryBlocks: React.FC<CategoryBlocksProps> = ({
                     product={product}
                     isCompared={compareIds.includes(product.id)}
                     onOpenDetail={onOpenDetail}
+                    onRequestQuote={onRequestQuote}
                     onAddToCart={onAddToCart}
                     onToggleCompare={onToggleCompare}
                   />
