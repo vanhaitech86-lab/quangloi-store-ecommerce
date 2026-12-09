@@ -110,8 +110,16 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="topbar-marquee-wrap">
               <span className="pulse-dot" />
               <div className="topbar-marquee">
-                <strong>Quảng Lợi Store</strong> · {COMPANY.address} · MST: {COMPANY.mst} · Hotline 24/7:{' '}
-                <strong>{COMPANY.primaryHotline}</strong> · Miễn phí giao &amp; lắp đặt nội thành Hà Nội
+                <div className="topbar-marquee-track">
+                  <span className="topbar-marquee-item">
+                    <strong>Quảng Lợi Store</strong> · {COMPANY.address} · MST: {COMPANY.mst} · Hotline 24/7:{' '}
+                    <strong>{COMPANY.primaryHotline}</strong> · Miễn phí giao &amp; lắp đặt nội thành Hà Nội · Tổng đại lý chính hãng từ 2002
+                  </span>
+                  <span className="topbar-marquee-item" aria-hidden="true">
+                    <strong>Quảng Lợi Store</strong> · {COMPANY.address} · MST: {COMPANY.mst} · Hotline 24/7:{' '}
+                    <strong>{COMPANY.primaryHotline}</strong> · Miễn phí giao &amp; lắp đặt nội thành Hà Nội · Tổng đại lý chính hãng từ 2002
+                  </span>
+                </div>
               </div>
             </div>
             <div className="topbar-links">

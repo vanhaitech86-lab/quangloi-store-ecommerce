@@ -388,7 +388,7 @@ export const Modals: React.FC<ModalsProps> = ({
                     }}
                     style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
                   >
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    <div className="cart-checkout-2col">
                       <input
                         type="text"
                         placeholder="Họ và tên / Tên công ty *"
@@ -512,17 +512,7 @@ export const Modals: React.FC<ModalsProps> = ({
               {BUILD_SLOTS.map((slot) => {
                 const chosen = PRODUCTS.find((p) => p.id === buildChoices[slot.key]);
                 return (
-                  <div
-                    key={slot.key}
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: '210px 1fr 140px',
-                      gap: 12,
-                      alignItems: 'center',
-                      padding: '8px 0',
-                      borderBottom: '1px solid var(--ql-line-soft)',
-                    }}
-                  >
+                  <div key={slot.key} className="pc-builder-row">
                     <strong style={{ fontSize: 12.5 }}>{slot.label}</strong>
                     <select
                       value={buildChoices[slot.key] || ''}
