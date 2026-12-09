@@ -129,6 +129,7 @@ export function App() {
               subQuery={subQuery}
               compareIds={compareIds}
               onGoHome={handleGoHome}
+              onSelectCategory={handleSelectCategory}
               onOpenDetail={(p) => setModal({ type: 'product', product: p })}
               onAddToCart={(p) => handleAddToCart(p, 1)}
               onToggleCompare={handleToggleCompare}

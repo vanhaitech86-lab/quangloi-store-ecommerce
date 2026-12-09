@@ -1579,22 +1579,17 @@ export function getProductsForBlock(categoryId: string, subLink?: string): Produ
     if (categoryId === 'laptop-van-phong') {
       return p.categoryId === 'laptop-van-phong' || p.categoryId === 'laptop-gaming';
     }
-    if (categoryId === 'may-scan-huy') {
-      return p.categoryId === 'may-scan' || p.categoryId === 'may-huy';
-    }
-    if (categoryId === 'vat-tu-cho-thue') {
-      return (
-        p.categoryId === 'vat-tu-may-in' ||
-        p.categoryId === 'vat-tu-may-photo' ||
-        p.categoryId === 'cho-thue'
-      );
-    }
     if (categoryId === 'thiet-bi-van-phong') {
       return (
         p.categoryId === 'thiet-bi-van-phong' ||
+        p.categoryId === 'may-photocopy' ||
         p.categoryId === 'may-in' ||
         p.categoryId === 'may-scan' ||
-        p.categoryId === 'may-photocopy'
+        p.categoryId === 'may-huy' ||
+        p.categoryId === 'ma-vach' ||
+        p.categoryId === 'vat-tu-may-in' ||
+        p.categoryId === 'vat-tu-may-photo' ||
+        p.categoryId === 'cho-thue'
       );
     }
     return p.categoryId === categoryId;
@@ -1603,12 +1598,15 @@ export function getProductsForBlock(categoryId: string, subLink?: string): Produ
   if (subLink && subLink !== 'Tất cả') {
     const q = subLink.toLowerCase();
     const filtered = list.filter((p) => {
-      if (q === 'máy scan canon') return p.categoryId === 'may-scan' && p.brand === 'Canon';
-      if (q === 'máy scan epson') return p.categoryId === 'may-scan' && p.brand === 'Epson';
-      if (q === 'máy hủy new united') return p.categoryId === 'may-huy';
-      if (q === 'vật tư máy in') return p.categoryId === 'vat-tu-may-in';
-      if (q === 'vật tư máy photo') return p.categoryId === 'vat-tu-may-photo';
-      if (q === 'cho thuê máy photocopy') return p.categoryId === 'cho-thue';
+      if (q === 'máy photocopy') return p.categoryId === 'may-photocopy';
+      if (q === 'máy in') return p.categoryId === 'may-in';
+      if (q === 'máy scan') return p.categoryId === 'may-scan';
+      if (q === 'máy hủy') return p.categoryId === 'may-huy';
+      if (q === 'mã vạch') return p.categoryId === 'ma-vach';
+      if (q === 'vật tư in & photo') {
+        return p.categoryId === 'vat-tu-may-in' || p.categoryId === 'vat-tu-may-photo';
+      }
+      if (q === 'cho thuê') return p.categoryId === 'cho-thue';
       return (
         p.brand.toLowerCase().includes(q) ||
         (p.subCategory && p.subCategory.toLowerCase().includes(q)) ||
@@ -1622,20 +1620,23 @@ export function getProductsForBlock(categoryId: string, subLink?: string): Produ
 }
 
 export function getProductsBySidebarCategory(categoryId: string): Product[] {
-  const exact = PRODUCTS.filter((p) => p.categoryId === categoryId);
-  if (exact.length > 0) {
-    if (categoryId === 'thiet-bi-van-phong') {
-      return PRODUCTS.filter(
-        (p) =>
-          p.categoryId === 'thiet-bi-van-phong' ||
-          p.categoryId === 'may-in' ||
-          p.categoryId === 'may-scan' ||
-          p.categoryId === 'may-huy' ||
-          p.categoryId === 'ma-vach',
-      );
-    }
-    return exact;
+  if (categoryId === 'thiet-bi-van-phong') {
+    return PRODUCTS.filter(
+      (p) =>
+        p.categoryId === 'thiet-bi-van-phong' ||
+        p.categoryId === 'may-photocopy' ||
+        p.categoryId === 'may-in' ||
+        p.categoryId === 'may-scan' ||
+        p.categoryId === 'may-huy' ||
+        p.categoryId === 'ma-vach' ||
+        p.categoryId === 'vat-tu-may-in' ||
+        p.categoryId === 'vat-tu-may-photo' ||
+        p.categoryId === 'cho-thue',
+    );
   }
+
+  const exact = PRODUCTS.filter((p) => p.categoryId === categoryId);
+  if (exact.length > 0) return exact;
 
   switch (categoryId) {
     case 'pc-do-hoa':

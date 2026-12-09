@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { COMPANY } from '../data/company';
 import { CATEGORIES } from '../data/categories';
-import { PRODUCTS, formatVND } from '../data/products';
+import { PRODUCTS, formatVND, getProductsBySidebarCategory } from '../data/products';
 import { ActiveModal, Product } from '../types';
 import { ProductImage } from './ProductImage';
 import { CategoryIcon } from './CategoryIcon';
@@ -80,15 +80,18 @@ export const Header: React.FC<HeaderProps> = ({
   const suggestions: Product[] = React.useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
-    return PRODUCTS.filter((p) => {
-      const matchCat =
-        selectedSearchCategory === 'all' || p.categoryId === selectedSearchCategory;
-      const matchText =
-        p.name.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q);
-      return matchCat && matchText;
-    }).slice(0, 8);
+    const pool =
+      selectedSearchCategory === 'all'
+        ? PRODUCTS
+        : getProductsBySidebarCategory(selectedSearchCategory);
+    return pool
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q),
+      )
+      .slice(0, 8);
   }, [searchQuery, selectedSearchCategory]);
 
   const handleFormSubmit = (e: React.FormEvent) => {

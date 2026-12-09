@@ -1,9 +1,33 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import { PRODUCTS, getProductsBySidebarCategory } from '../data/products';
 import { Product } from '../types';
 import { ProductCard } from './ProductCard';
+
+const OFFICE_SUBCATEGORIES = [
+  { id: 'thiet-bi-van-phong', label: 'Tất cả Thiết bị VP' },
+  { id: 'may-photocopy', label: 'Máy photocopy' },
+  { id: 'may-in', label: 'Máy in' },
+  { id: 'may-scan', label: 'Máy scan tài liệu' },
+  { id: 'may-huy', label: 'Máy hủy tài liệu' },
+  { id: 'ma-vach', label: 'Máy quét mã vạch' },
+  { id: 'vat-tu-may-in', label: 'Vật tư - Linh kiện Máy in' },
+  { id: 'vat-tu-may-photo', label: 'Vật tư - Linh kiện Máy photo' },
+  { id: 'cho-thue', label: 'Cho thuê máy photocopy' },
+];
+
+const EXTRA_CATEGORY_NAMES: Record<string, string> = {
+  'may-photocopy': 'Máy photocopy',
+  'may-in': 'Máy in',
+  'may-scan': 'Máy scan tài liệu',
+  'may-huy': 'Máy hủy tài liệu',
+  'ma-vach': 'Máy quét mã vạch',
+  'vat-tu-may-in': 'Vật tư - Linh kiện Máy in',
+  'vat-tu-may-photo': 'Vật tư - Linh kiện Máy photo',
+  'cho-thue': 'Cho thuê máy photocopy',
+  'hut-am': 'Máy hút ẩm - Lọc khí',
+};
 
 interface CatalogViewProps {
   activeCategoryId: string | null;
@@ -11,6 +35,7 @@ interface CatalogViewProps {
   subQuery: string;
   compareIds: string[];
   onGoHome: () => void;
+  onSelectCategory: (catId: string, sub?: string) => void;
   onOpenDetail: (p: Product) => void;
   onAddToCart: (p: Product) => void;
   onToggleCompare: (p: Product) => void;
@@ -22,6 +47,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   subQuery,
   compareIds,
   onGoHome,
+  onSelectCategory,
   onOpenDetail,
   onAddToCart,
   onToggleCompare,
@@ -30,21 +56,17 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   const [priceRange, setPriceRange] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('featured');
 
+  useEffect(() => {
+    setSelectedBrand('Tất cả');
+  }, [activeCategoryId, subQuery]);
+
+  const isOfficeContext =
+    activeCategoryId !== null && OFFICE_SUBCATEGORIES.some((s) => s.id === activeCategoryId);
+
   const baseProducts = useMemo(() => {
     let list = activeCategoryId
       ? getProductsBySidebarCategory(activeCategoryId)
       : [...PRODUCTS];
-
-    if (activeCategoryId === 'may-scan-huy') {
-      list = PRODUCTS.filter((p) => p.categoryId === 'may-scan' || p.categoryId === 'may-huy');
-    } else if (activeCategoryId === 'vat-tu-cho-thue') {
-      list = PRODUCTS.filter(
-        (p) =>
-          p.categoryId === 'vat-tu-may-in' ||
-          p.categoryId === 'vat-tu-may-photo' ||
-          p.categoryId === 'cho-thue',
-      );
-    }
 
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
@@ -59,12 +81,22 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
     if (subQuery.trim()) {
       const sq = subQuery.trim().toLowerCase();
-      const subMatched = list.filter(
-        (p) =>
+      const subMatched = list.filter((p) => {
+        if (sq === 'máy photocopy') return p.categoryId === 'may-photocopy';
+        if (sq === 'máy in') return p.categoryId === 'may-in';
+        if (sq === 'máy scan') return p.categoryId === 'may-scan';
+        if (sq === 'máy hủy') return p.categoryId === 'may-huy';
+        if (sq === 'mã vạch') return p.categoryId === 'ma-vach';
+        if (sq === 'vật tư in & photo') {
+          return p.categoryId === 'vat-tu-may-in' || p.categoryId === 'vat-tu-may-photo';
+        }
+        if (sq === 'cho thuê') return p.categoryId === 'cho-thue';
+        return (
           p.name.toLowerCase().includes(sq) ||
           p.brand.toLowerCase().includes(sq) ||
-          (p.subCategory && p.subCategory.toLowerCase().includes(sq)),
-      );
+          (p.subCategory && p.subCategory.toLowerCase().includes(sq))
+        );
+      });
       if (subMatched.length > 0) list = subMatched;
     }
 
@@ -95,11 +127,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   }, [baseProducts, selectedBrand, priceRange, sortBy]);
 
   const activeCategoryName = activeCategoryId
-    ? activeCategoryId === 'may-scan-huy'
-      ? 'Máy Scan & Máy Hủy Tài Liệu'
-      : activeCategoryId === 'vat-tu-cho-thue'
-        ? 'Vật Tư In Photo & Cho Thuê Máy Photocopy'
-        : CATEGORIES.find((c) => c.id === activeCategoryId)?.name || 'Danh mục sản phẩm'
+    ? EXTRA_CATEGORY_NAMES[activeCategoryId] ||
+      CATEGORIES.find((c) => c.id === activeCategoryId)?.name ||
+      'Danh mục sản phẩm'
     : 'Kết quả tìm kiếm';
 
   return (
@@ -175,6 +205,21 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           </select>
         </div>
       </div>
+
+      {isOfficeContext && (
+        <div className="catalog-filter-chips" style={{ marginBottom: 10 }}>
+          {OFFICE_SUBCATEGORIES.map((sub) => (
+            <button
+              key={sub.id}
+              type="button"
+              className={`filter-chip ${activeCategoryId === sub.id ? 'active' : ''}`}
+              onClick={() => onSelectCategory(sub.id)}
+            >
+              {sub.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="catalog-filter-chips">
         {brands.map((brand) => (

@@ -221,7 +221,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         className="mega-col-link"
                         onClick={() => {
                           setHoveredCatId(null);
-                          onSelectCategory(hoveredCat.id, lk.query);
+                          onSelectCategory(lk.catId || hoveredCat.id, lk.query);
                         }}
                       >
                         {lk.label}

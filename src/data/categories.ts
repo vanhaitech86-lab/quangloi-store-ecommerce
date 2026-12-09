@@ -532,196 +532,59 @@ export const CATEGORIES: CategoryItem[] = [
     ],
   },
   {
-    id: 'may-photocopy',
-    name: 'Máy photocopy',
-    iconKey: 'printer',
-    megaMenu: [
-      {
-        title: 'Máy Photocopy Theo Hãng',
-        isNew: true,
-        links: [
-          { label: 'Máy photocopy Canon (32 mẫu)', query: 'Canon', isNew: true },
-          { label: 'Máy photocopy Ricoh (25 mẫu)', query: 'Ricoh', isNew: true },
-          { label: 'Máy photocopy Fujifilm (13 mẫu)', query: 'Fujifilm' },
-          { label: 'Máy photocopy Konica Minolta (11 mẫu)', query: 'Konica' },
-          { label: 'Máy photocopy Sharp (10 mẫu)', query: 'Sharp' },
-          { label: 'Máy photocopy Xerox (1 mẫu)', query: 'Xerox' },
-        ],
-      },
-      {
-        title: 'Theo Nhu Cầu & Khổ Giấy',
-        links: [
-          { label: 'Máy photocopy A3 Đen Trắng', query: 'A3' },
-          { label: 'Máy photocopy Màu Chính Hãng', query: 'màu' },
-          { label: 'Máy photocopy Công Nghiệp Tốc Độ Cao', query: '65' },
-        ],
-      },
-      {
-        title: 'Dịch Vụ & Vật Tư Kèm Theo',
-        links: [
-          { label: 'Cho thuê máy photocopy từ 650K/tháng', query: 'Ricoh' },
-          { label: 'Cam kết đầy đủ CO, CQ & Hóa đơn VAT' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'may-in',
-    name: 'Máy in',
-    iconKey: 'printer',
-    megaMenu: [
-      {
-        title: 'Máy In Theo Hãng',
-        links: [
-          { label: 'Máy in Canon (41 mẫu)', query: 'Canon', isNew: true },
-          { label: 'Máy in HP (17 mẫu)', query: 'HP' },
-          { label: 'Máy in Epson (2 mẫu)', query: 'Epson' },
-          { label: 'Máy in sổ Olivetti PR2 Plus', query: 'Olivetti' },
-        ],
-      },
-      {
-        title: 'Máy In Theo Chức Năng',
-        links: [
-          { label: 'Máy in Laser Đen Trắng A4 / A3', query: 'Laser' },
-          { label: 'Máy in Đa Năng (In, Copy, Scan, Fax)', query: 'đa năng' },
-          { label: 'Máy in Laser Màu & Phun Màu', query: 'màu' },
-          { label: 'Máy in Wi-Fi / Mạng LAN', query: 'Wi-Fi' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'may-scan',
-    name: 'Máy scan tài liệu',
-    iconKey: 'grid',
-    megaMenu: [
-      {
-        title: 'Máy Scan Chuyên Dụng',
-        links: [
-          { label: 'Máy scan Canon (11 mẫu)', query: 'Canon' },
-          { label: 'Máy scan / Đa năng Epson (2 mẫu)', query: 'Epson' },
-          { label: 'Máy đa năng màu HP', query: 'HP' },
-          { label: 'Máy scan A3 / A4 2 mặt tự động', query: 'DR-' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'may-huy',
-    name: 'Máy hủy tài liệu',
-    iconKey: 'layers',
-    megaMenu: [
-      {
-        title: 'Máy Hủy Tài Liệu Văn Phòng',
-        links: [
-          { label: 'Máy hủy tài liệu New United (6 mẫu)', query: 'New United' },
-          { label: 'Máy hủy vụn bảo mật cao', query: 'hủy vụn' },
-          { label: 'Máy hủy sợi & hủy khổ A3 công nghiệp', query: 'A3' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'hut-am',
-    name: 'Máy hút ẩm - Lọc khí',
-    iconKey: 'fan',
-    megaMenu: [
-      {
-        title: 'Máy Hút Ẩm Chính Hãng',
-        isNew: true,
-        links: [
-          { label: 'Máy hút ẩm Kosmen (10 mẫu)', query: 'Kosmen', isNew: true },
-          { label: 'Máy hút ẩm Kasami (6 mẫu)', query: 'Kasami' },
-          { label: 'Máy hút ẩm FujiE (4 mẫu)', query: 'FujiE' },
-        ],
-      },
-      {
-        title: 'Máy Lọc Không Khí',
-        links: [
-          { label: 'Máy lọc không khí Coway Hàn Quốc (4 mẫu)', query: 'Coway' },
-          { label: 'Máy hút ẩm công nghiệp 60L - 480L/ngày', query: 'công nghiệp' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'ma-vach',
-    name: 'Máy quét mã vạch',
-    iconKey: 'cable',
-    megaMenu: [
-      {
-        title: 'Đầu Đọc Mã Vạch Newland',
-        links: [
-          { label: 'Máy quét mã vạch Newland có dây (4 mẫu)', query: 'có dây' },
-          { label: 'Máy quét mã vạch Bluetooth không dây (4 mẫu)', query: 'không dây' },
-          { label: 'Máy quét mã vạch để bàn FR20 / FR27', query: 'để bàn' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'vat-tu-may-in',
-    name: 'Vật tư - Linh kiện Máy in',
-    iconKey: 'circuit',
-    megaMenu: [
-      {
-        title: 'Hộp Mực & Linh Kiện Máy In',
-        links: [
-          { label: 'Hộp mực Canon 335 Chính Hãng', query: '335' },
-          { label: 'Hộp mực Canon 071 Chính Hãng', query: '071' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'vat-tu-may-photo',
-    name: 'Vật tư - Linh kiện Máy photo',
-    iconKey: 'wrench',
-    megaMenu: [
-      {
-        title: 'Mực & Vật Tư Máy Photocopy',
-        links: [
-          { label: 'Hộp mực Canon NPG-59BK Chính Hãng', query: 'NPG-59BK' },
-          { label: 'Cụm trống, cụm sấy & vật tư thay thế' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'cho-thue',
-    name: 'Cho thuê máy photocopy',
-    iconKey: 'building',
-    megaMenu: [
-      {
-        title: 'Dịch Vụ Cho Thuê Trọn Gói Hà Nội',
-        isNew: true,
-        links: [
-          { label: 'Gói Văn Phòng Nhỏ — Từ 650.000đ/tháng', query: '650' },
-          { label: 'Cho thuê Ricoh MP 3352 / MP 4002 / MP 5002', query: 'Ricoh' },
-          { label: 'Cho thuê Ricoh MP 7502 / Toshiba Công Suất Lớn', query: '7502' },
-        ],
-      },
-    ],
-  },
-  {
     id: 'thiet-bi-van-phong',
     name: 'Thiết bị văn phòng',
     iconKey: 'printer',
     megaMenu: [
       {
-        title: 'Máy In & Máy Photocopy',
+        title: 'Máy Photocopy (93 mẫu)',
+        isNew: true,
         links: [
-          { label: 'Máy In Canon / HP / Epson', query: 'Canon' },
-          { label: 'Máy Photocopy Ricoh / Fujifilm / Canon', query: 'Ricoh' },
-          { label: 'Phần mềm Office 2024 & UPS Santak', query: 'Santak' },
+          { label: 'Tất cả Máy Photocopy', catId: 'may-photocopy', isNew: true },
+          { label: 'Máy photocopy Canon', catId: 'may-photocopy', query: 'Canon' },
+          { label: 'Máy photocopy Ricoh', catId: 'may-photocopy', query: 'Ricoh' },
+          { label: 'Máy photocopy Fujifilm', catId: 'may-photocopy', query: 'Fujifilm' },
+          { label: 'Máy photocopy Konica Minolta', catId: 'may-photocopy', query: 'Konica Minolta' },
+          { label: 'Máy photocopy Sharp', catId: 'may-photocopy', query: 'Sharp' },
+          { label: 'Máy photocopy Xerox', catId: 'may-photocopy', query: 'Xerox' },
         ],
       },
       {
-        title: 'Máy Scan, Hủy Tài Liệu & Mã Vạch',
+        title: 'Máy In (61 mẫu)',
         links: [
-          { label: 'Máy Scan Canon / Epson', query: 'Scan' },
-          { label: 'Máy Hủy Tài Liệu New United', query: 'New United' },
-          { label: 'Máy Quét Mã Vạch Newland', query: 'Newland' },
+          { label: 'Tất cả Máy In', catId: 'may-in', isNew: true },
+          { label: 'Máy in Canon', catId: 'may-in', query: 'Canon' },
+          { label: 'Máy in HP', catId: 'may-in', query: 'HP' },
+          { label: 'Máy in Epson', catId: 'may-in', query: 'Epson' },
+          { label: 'Máy in sổ Olivetti PR2 Plus', catId: 'may-in', query: 'Olivetti' },
+        ],
+      },
+      {
+        title: 'Máy Scan & Máy Hủy Tài Liệu',
+        links: [
+          { label: 'Máy scan tài liệu (14 mẫu)', catId: 'may-scan' },
+          { label: 'Máy scan Canon / Epson / HP', catId: 'may-scan', query: 'Canon' },
+          { label: 'Máy hủy tài liệu (6 mẫu)', catId: 'may-huy' },
+          { label: 'Máy hủy tài liệu New United', catId: 'may-huy', query: 'New United' },
+        ],
+      },
+      {
+        title: 'Máy Quét Mã Vạch (10 mẫu)',
+        links: [
+          { label: 'Tất cả Máy quét mã vạch', catId: 'ma-vach' },
+          { label: 'Máy quét mã vạch có dây Newland', catId: 'ma-vach', query: 'có dây' },
+          { label: 'Máy quét mã vạch Bluetooth không dây', catId: 'ma-vach', query: 'không dây' },
+          { label: 'Máy quét mã vạch để bàn FR20 / FR27', catId: 'ma-vach', query: 'để bàn' },
+        ],
+      },
+      {
+        title: 'Vật Tư, Linh Kiện & Cho Thuê',
+        isNew: true,
+        links: [
+          { label: 'Vật tư - Linh kiện Máy in', catId: 'vat-tu-may-in' },
+          { label: 'Vật tư - Linh kiện Máy photo', catId: 'vat-tu-may-photo' },
+          { label: 'Cho thuê máy photocopy (Từ 650K)', catId: 'cho-thue', isNew: true },
+          { label: 'Bộ lưu điện UPS Santak & Phần mềm', catId: 'thiet-bi-van-phong', query: 'Santak' },
         ],
       },
     ],
@@ -820,11 +683,14 @@ export const CATEGORIES: CategoryItem[] = [
     iconKey: 'home',
     megaMenu: [
       {
-        title: 'Thiết Bị Không Khí & Văn Phòng',
+        title: 'Máy Hút Ẩm - Lọc Không Khí (24 mẫu)',
+        isNew: true,
         links: [
-          { label: 'Máy Hút Ẩm Công Nghiệp & Gia Đình Kosmen', isNew: true },
-          { label: 'Máy Lọc Không Khí Sharp / Xiaomi' },
-          { label: 'Đèn Bàn Chống Cận & Ổ Điện Thông Minh' },
+          { label: 'Tất cả Máy Hút Ẩm - Lọc Khí', catId: 'hut-am', isNew: true },
+          { label: 'Máy hút ẩm Kosmen', catId: 'hut-am', query: 'Kosmen' },
+          { label: 'Máy hút ẩm Kasami', catId: 'hut-am', query: 'Kasami' },
+          { label: 'Máy hút ẩm FujiE', catId: 'hut-am', query: 'FujiE' },
+          { label: 'Máy lọc không khí Coway', catId: 'hut-am', query: 'Coway' },
         ],
       },
     ],
@@ -837,10 +703,10 @@ export const CATEGORIES: CategoryItem[] = [
       {
         title: 'Cung Ứng Thiết Bị Cơ Quan & Dự Án',
         links: [
-          { label: 'Hệ Thống Máy Tính Văn Phòng Đồng Bộ' },
-          { label: 'Hệ Thống Máy Photocopy & In Ấn Doanh Nghiệp' },
-          { label: 'Hạ Tầng Mạng LAN / Server / Camera' },
-          { label: 'Hợp Đồng Đầy Đủ CO, CQ & VAT' },
+          { label: 'Hệ Thống Máy Tính Văn Phòng Đồng Bộ', catId: 'pc-dong-bo' },
+          { label: 'Hệ Thống Máy Photocopy & In Ấn Doanh Nghiệp', catId: 'may-photocopy' },
+          { label: 'Hạ Tầng Mạng LAN / Server / Camera', catId: 'mang-camera' },
+          { label: 'Hợp Đồng Đầy Đủ CO, CQ & VAT', catId: 'doanh-nghiep' },
         ],
       },
     ],
@@ -853,10 +719,10 @@ export const CATEGORIES: CategoryItem[] = [
       {
         title: 'Dịch Vụ Kỹ Thuật Quảng Lợi',
         links: [
-          { label: 'Bảo Trì Máy Tính & Hệ Thống Mạng Định Kỳ' },
-          { label: 'Cho Thuê Máy Photocopy Trọn Gói' },
-          { label: 'Đổ Mực & Sửa Chữa Máy In Tận Nơi Hà Nội' },
-          { label: 'Vệ Sinh PC / Laptop & Nâng Cấp RAM / SSD' },
+          { label: 'Cho Thuê Máy Photocopy Trọn Gói (Từ 650K)', catId: 'cho-thue', isNew: true },
+          { label: 'Vật Tư - Linh Kiện Máy Photocopy', catId: 'vat-tu-may-photo' },
+          { label: 'Vật Tư - Linh Kiện Máy In', catId: 'vat-tu-may-in' },
+          { label: 'Bảo Trì Máy Tính & Đổ Mực Tận Nơi Hà Nội', catId: 'dich-vu' },
         ],
       },
     ],
@@ -919,46 +785,18 @@ export const CATEGORY_BLOCKS: CategoryBlockConfig[] = [
     subLinks: [],
   },
   {
-    id: 'may-photocopy',
-    title: 'MÁY PHOTOCOPY CHÍNH HÃNG',
-    categoryId: 'may-photocopy',
-    subLinks: ['Canon', 'Ricoh', 'Fujifilm', 'Konica Minolta', 'Sharp', 'Xerox'],
-  },
-  {
-    id: 'may-in',
-    title: 'MÁY IN VĂN PHÒNG',
-    categoryId: 'may-in',
-    subLinks: ['Canon', 'HP', 'Epson', 'Olivetti'],
-  },
-  {
-    id: 'may-scan-huy',
-    title: 'MÁY SCAN & MÁY HỦY TÀI LIỆU',
-    categoryId: 'may-scan-huy',
-    subLinks: ['Máy scan Canon', 'Máy scan Epson', 'Máy hủy New United'],
-  },
-  {
-    id: 'ma-vach',
-    title: 'MÁY QUÉT MÃ VẠCH',
-    categoryId: 'ma-vach',
-    subLinks: ['Newland'],
-  },
-  {
-    id: 'hut-am',
-    title: 'MÁY HÚT ẨM - LỌC KHÔNG KHÍ',
-    categoryId: 'hut-am',
-    subLinks: ['Kosmen', 'Kasami', 'FujiE', 'Coway'],
-  },
-  {
-    id: 'vat-tu-cho-thue',
-    title: 'VẬT TƯ IN PHOTO & CHO THUÊ MÁY PHOTO',
-    categoryId: 'vat-tu-cho-thue',
-    subLinks: ['Vật tư máy in', 'Vật tư máy photo', 'Cho thuê máy photocopy'],
-  },
-  {
     id: 'thiet-bi-van-phong',
-    title: 'THIẾT BỊ VĂN PHÒNG TỔNG HỢP',
+    title: 'THIẾT BỊ VĂN PHÒNG',
     categoryId: 'thiet-bi-van-phong',
-    subLinks: ['Canon', 'HP', 'Brother', 'Epson', 'Phần mềm', 'UPS'],
+    subLinks: [
+      'Máy Photocopy',
+      'Máy In',
+      'Máy Scan',
+      'Máy Hủy',
+      'Mã Vạch',
+      'Vật Tư In & Photo',
+      'Cho Thuê',
+    ],
   },
   {
     id: 'luu-tru',
@@ -977,6 +815,12 @@ export const CATEGORY_BLOCKS: CategoryBlockConfig[] = [
     title: 'THIẾT BỊ MẠNG, CAMERA',
     categoryId: 'mang-camera',
     subLinks: [],
+  },
+  {
+    id: 'gia-dung',
+    title: 'ĐỒ GIA DỤNG - MÁY HÚT ẨM & LỌC KHÍ',
+    categoryId: 'hut-am',
+    subLinks: ['Kosmen', 'Kasami', 'FujiE', 'Coway'],
   },
 ];
 

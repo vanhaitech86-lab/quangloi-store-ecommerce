@@ -712,9 +712,6 @@ img {
 
 .category-sidebar {
   width: 200px;
-  height: 558px;
-  overflow-y: auto;
-  scrollbar-width: thin;
   flex-shrink: 0;
   background: #fff;
   border-radius: 4px;

@@ -45,6 +45,7 @@ export interface Product {
 
 export interface MegaMenuLink {
   label: string;
+  catId?: string;
   query?: string;
   isNew?: boolean;
 }
