@@ -15,6 +15,7 @@ import { COMPANY } from '../data/company';
 import { POPULAR_SEARCH_TAGS } from '../data/categories';
 import { PROMO_NEWS, FEATURED_NEWS, POLICIES_CONTENT } from '../data/news';
 import { ActiveModal } from '../types';
+import { PaymentBadges } from './PaymentBadges';
 
 interface FooterSectionProps {
   onSearchTag: (tag: string) => void;
@@ -104,15 +105,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
 
           <div>
             <h4 className="footer-top-title">CHẤP NHẬN THANH TOÁN</h4>
-            <div className="payment-pills">
-              <span className="payment-pill">TIỀN MẶT</span>
-              <span className="payment-pill">VIETQR</span>
-              <span className="payment-pill">TECHCOMBANK</span>
-              <span className="payment-pill">VIETCOMBANK</span>
-              <span className="payment-pill">VISA / MASTER</span>
-              <span className="payment-pill">TRẢ GÓP 0%</span>
-              <span className="payment-pill">HÓA ĐƠN VAT</span>
-            </div>
+            <PaymentBadges onOpenModal={onOpenModal} onOpenPolicy={openPolicy} />
           </div>
 
           <div>
