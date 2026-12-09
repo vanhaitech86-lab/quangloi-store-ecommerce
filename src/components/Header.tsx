@@ -35,6 +35,7 @@ interface HeaderProps {
   onSearchSubmit: (q?: string, catId?: string) => void;
   onGoHome: () => void;
   onSelectCategory: (catId: string, subQuery?: string) => void;
+  onSelectProduct: (p: Product) => void;
   onOpenModal: (modal: ActiveModal) => void;
   onScrollToSection: (id: string) => void;
 }
@@ -48,6 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSearchSubmit,
   onGoHome,
   onSelectCategory,
+  onSelectProduct,
   onOpenModal,
   onScrollToSection,
 }) => {
@@ -208,7 +210,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className="search-dropdown-item"
                       onClick={() => {
                         setShowSuggestions(false);
-                        onOpenModal({ type: 'product', product: p });
+                        onSelectProduct(p);
                       }}
                     >
                       <div className="search-dropdown-thumb">

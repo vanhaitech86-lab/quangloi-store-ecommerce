@@ -27,6 +27,12 @@ export const COMPANY = {
     twitter: 'https://x.com/',
     maps: 'https://www.google.com/maps/search/?api=1&query=C%C3%B4ng%20ty%20TNHH%20Th%C6%B0%C6%A1ng%20m%E1%BA%A1i%20v%C3%A0%20D%E1%BB%8Bch%20v%E1%BB%A5%20Qu%E1%BA%A3ng%20L%E1%BB%A3i%2C%20Khu%20%C4%91%C3%B4%20th%E1%BB%8B%20%C4%90%E1%BB%8Bnh%20C%C3%B4ng%2C%20H%C3%A0%20N%E1%BB%99i',
   },
+  supportReps: [
+    { id: 1, name: 'Mrs Đỗ Hiền', phone: '0345 887 622' },
+    { id: 2, name: 'Mrs Ngọc Tú', phone: '09 8778 2626' },
+    { id: 3, name: 'Mrs Hiếu', phone: '09 772 775 16' },
+  ],
+  technicalPhones: ['024 3565 7495', '024 3565 7494'] as const,
   banks: [
     {
       name: 'Techcombank',

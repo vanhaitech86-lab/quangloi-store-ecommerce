@@ -5,12 +5,15 @@ import { HeroSection } from './components/HeroSection';
 import { FlashSaleSection } from './components/FlashSaleSection';
 import { CategoryBlocks } from './components/CategoryBlocks';
 import { CatalogView } from './components/CatalogView';
+import { ProductDetailView } from './components/ProductDetailView';
 import { FooterSection } from './components/FooterSection';
 import { FloatingWidgets } from './components/FloatingWidgets';
 import { Modals } from './components/Modals';
 
 export function App() {
-  const [viewMode, setViewMode] = useState<'home' | 'catalog'>('home');
+  const [viewMode, setViewMode] = useState<'home' | 'catalog' | 'product'>('home');
+  const [returnView, setReturnView] = useState<'home' | 'catalog'>('home');
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSearchCategory, setSelectedSearchCategory] = useState('all');
@@ -29,6 +32,7 @@ export function App() {
 
   const handleGoHome = () => {
     setViewMode('home');
+    setSelectedProduct(null);
     setActiveCategoryId(null);
     setSubQuery('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -38,7 +42,17 @@ export function App() {
     setActiveCategoryId(catId);
     setSubQuery(sub || '');
     setSearchQuery('');
+    setSelectedProduct(null);
     setViewMode('catalog');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenProduct = (product: Product) => {
+    if (viewMode !== 'product') {
+      setReturnView(viewMode === 'catalog' ? 'catalog' : 'home');
+    }
+    setSelectedProduct(product);
+    setViewMode('product');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -116,13 +130,30 @@ export function App() {
         onSearchSubmit={handleSearchSubmit}
         onGoHome={handleGoHome}
         onSelectCategory={handleSelectCategory}
+        onSelectProduct={handleOpenProduct}
         onOpenModal={setModal}
         onScrollToSection={handleScrollToSection}
       />
 
       <main className="main-stage">
         <div className="container-1240">
-          {viewMode === 'catalog' ? (
+          {viewMode === 'product' && selectedProduct ? (
+            <ProductDetailView
+              product={selectedProduct}
+              compareIds={compareIds}
+              onBack={() => {
+                setViewMode(returnView);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onGoHome={handleGoHome}
+              onSelectCategory={handleSelectCategory}
+              onSelectProduct={handleOpenProduct}
+              onAddToCart={handleAddToCart}
+              onToggleCompare={handleToggleCompare}
+              onOpenModal={setModal}
+              onNotify={notify}
+            />
+          ) : viewMode === 'catalog' ? (
             <CatalogView
               activeCategoryId={activeCategoryId}
               searchQuery={searchQuery}
@@ -130,7 +161,7 @@ export function App() {
               compareIds={compareIds}
               onGoHome={handleGoHome}
               onSelectCategory={handleSelectCategory}
-              onOpenDetail={(p) => setModal({ type: 'product', product: p })}
+              onOpenDetail={handleOpenProduct}
               onAddToCart={(p) => handleAddToCart(p, 1)}
               onToggleCompare={handleToggleCompare}
             />
@@ -142,14 +173,14 @@ export function App() {
               />
 
               <FlashSaleSection
-                onOpenDetail={(p) => setModal({ type: 'product', product: p })}
+                onOpenDetail={handleOpenProduct}
                 onAddToCart={(p) => handleAddToCart(p, 1)}
                 onViewAllFlashSale={() => handleSelectCategory('laptop-van-phong')}
               />
 
               <CategoryBlocks
                 compareIds={compareIds}
-                onOpenDetail={(p) => setModal({ type: 'product', product: p })}
+                onOpenDetail={handleOpenProduct}
                 onAddToCart={(p) => handleAddToCart(p, 1)}
                 onToggleCompare={handleToggleCompare}
                 onViewAllCategory={handleSelectCategory}
