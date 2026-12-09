@@ -5,6 +5,7 @@ import { Product } from '../types';
 import { ProductImage } from './ProductImage';
 import { ProductHoverTooltip } from './ProductHoverTooltip';
 import { useHoverPreview } from '../hooks/useHoverPreview';
+import { useResponsiveCols } from '../hooks/useResponsiveCols';
 
 interface FlashSaleSectionProps {
   onOpenDetail: (p: Product) => void;
@@ -21,6 +22,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
   const [offset, setOffset] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(6 * 86400 + 7 * 3600 + 22 * 60 + 25);
   const { hoverAnchor, onImageEnter, onImageLeave } = useHoverPreview();
+  const { flashCols } = useResponsiveCols();
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -35,7 +37,8 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
   const secs = secondsLeft % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
 
-  const visibleDeals = Array.from({ length: Math.min(4, deals.length) }).map(
+  const visibleCount = Math.min(flashCols, deals.length);
+  const visibleDeals = Array.from({ length: visibleCount }).map(
     (_, idx) => deals[(offset + idx) % deals.length],
   );
 
@@ -65,14 +68,16 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
       </div>
 
       <div className="flash-cards-grid" style={{ position: 'relative' }}>
-        <button
-          type="button"
-          className="carousel-nav-btn carousel-nav-prev"
-          aria-label="Deal trước"
-          onClick={() => setOffset((o) => (o - 1 + deals.length) % deals.length)}
-        >
-          <ChevronLeft size={18} />
-        </button>
+        {deals.length > visibleCount && (
+          <button
+            type="button"
+            className="carousel-nav-btn carousel-nav-prev"
+            aria-label="Deal trước"
+            onClick={() => setOffset((o) => (o - 1 + deals.length) % deals.length)}
+          >
+            <ChevronLeft size={18} />
+          </button>
+        )}
 
         {visibleDeals.map((deal) => (
           <div key={deal.id} className="deal-card">
@@ -146,14 +151,16 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
           </div>
         ))}
 
-        <button
-          type="button"
-          className="carousel-nav-btn carousel-nav-next"
-          aria-label="Deal tiếp theo"
-          onClick={() => setOffset((o) => (o + 1) % deals.length)}
-        >
-          <ChevronRight size={18} />
-        </button>
+        {deals.length > visibleCount && (
+          <button
+            type="button"
+            className="carousel-nav-btn carousel-nav-next"
+            aria-label="Deal tiếp theo"
+            onClick={() => setOffset((o) => (o + 1) % deals.length)}
+          >
+            <ChevronRight size={18} />
+          </button>
+        )}
       </div>
 
       <div style={{ textAlign: 'center', marginTop: 10 }}>

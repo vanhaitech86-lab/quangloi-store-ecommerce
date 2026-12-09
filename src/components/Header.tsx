@@ -460,6 +460,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <img src={COMPANY.logo} alt="Quảng Lợi" />
               </div>
               <span
+                className="sticky-brand-name"
                 style={{
                   color: 'var(--ql-yellow)',
                   fontWeight: 900,
@@ -475,10 +476,18 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 className="sticky-cat-btn"
-                onClick={() => setShowStickyCategories((v) => !v)}
+                onClick={() => {
+                  if (window.innerWidth <= 960) {
+                    setShowMobileCategories((v) => !v);
+                  } else {
+                    setShowStickyCategories((v) => !v);
+                  }
+                }}
               >
                 <Menu size={15} />
-                DANH MỤC SẢN PHẨM
+                <span>
+                  DANH MỤC<span className="sticky-cat-extra"> SẢN PHẨM</span>
+                </span>
               </button>
 
               {showStickyCategories && (
@@ -524,9 +533,9 @@ export const Header: React.FC<HeaderProps> = ({
                 value={searchQuery}
                 onChange={(e) => onSearchQueryChange(e.target.value)}
               />
-              <button type="submit" className="header-search-btn">
+              <button type="submit" className="header-search-btn" aria-label="Tìm kiếm">
                 <Search size={14} />
-                Tìm kiếm
+                <span className="sticky-search-label">Tìm kiếm</span>
               </button>
             </form>
 

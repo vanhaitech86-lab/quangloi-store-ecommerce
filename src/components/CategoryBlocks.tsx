@@ -4,6 +4,7 @@ import { BESTSELLER_TABS, CATEGORY_BLOCKS } from '../data/categories';
 import { PRODUCTS, getProductsForBlock } from '../data/products';
 import { Product } from '../types';
 import { ProductCard } from './ProductCard';
+import { useResponsiveCols } from '../hooks/useResponsiveCols';
 
 interface CategoryBlocksProps {
   compareIds: string[];
@@ -23,13 +24,14 @@ export const CategoryBlocks: React.FC<CategoryBlocksProps> = ({
   const [activeBestsellerTab, setActiveBestsellerTab] = useState(BESTSELLER_TABS[0].id);
   const [subFilterMap, setSubFilterMap] = useState<Record<string, string>>({});
   const [carouselOffsetMap, setCarouselOffsetMap] = useState<Record<string, number>>({});
+  const { categoryVisibleCount, bestsellerCount } = useResponsiveCols();
 
   const bestsellerProducts = React.useMemo(() => {
     const matched = PRODUCTS.filter((p) => p.bestsellerTabs?.includes(activeBestsellerTab));
-    if (matched.length >= 10) return matched.slice(0, 10);
+    if (matched.length >= bestsellerCount) return matched.slice(0, bestsellerCount);
     const others = PRODUCTS.filter((p) => !matched.includes(p));
-    return [...matched, ...others].slice(0, 10);
-  }, [activeBestsellerTab]);
+    return [...matched, ...others].slice(0, bestsellerCount);
+  }, [activeBestsellerTab, bestsellerCount]);
 
   return (
     <>
@@ -73,9 +75,9 @@ export const CategoryBlocks: React.FC<CategoryBlocksProps> = ({
         const activeSub = subFilterMap[block.id] || 'Tất cả';
         const items = getProductsForBlock(block.categoryId, activeSub);
         const offset = carouselOffsetMap[block.id] || 0;
-        const visibleCount = Math.min(5, items.length);
+        const visibleCount = Math.min(categoryVisibleCount, items.length);
         const displayItems =
-          items.length <= 5
+          items.length <= categoryVisibleCount
             ? items
             : Array.from({ length: visibleCount }).map(
                 (_, idx) => items[(offset + idx) % items.length],
@@ -120,7 +122,7 @@ export const CategoryBlocks: React.FC<CategoryBlocksProps> = ({
             </div>
 
             <div className="cat-carousel-wrap">
-              {items.length > 5 && (
+              {items.length > categoryVisibleCount && (
                 <button
                   type="button"
                   className="carousel-nav-btn carousel-nav-prev"
@@ -149,7 +151,7 @@ export const CategoryBlocks: React.FC<CategoryBlocksProps> = ({
                 ))}
               </div>
 
-              {items.length > 5 && (
+              {items.length > categoryVisibleCount && (
                 <button
                   type="button"
                   className="carousel-nav-btn carousel-nav-next"

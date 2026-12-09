@@ -100,81 +100,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <>
-      {/* Left & Right Sticky Vertical Side Banners on wide desktop */}
-      <a
-        href="#flash-sale"
-        className="side-sticky-banner side-sticky-left"
-        onClick={(e) => {
-          e.preventDefault();
-          onSelectCategory('phan-mem');
-        }}
-      >
-        <div
-          className="side-banner-card"
-          style={{ background: 'linear-gradient(180deg, #9F1212 0%, #DA251D 55%, #0F172A 100%)' }}
-        >
-          <div>
-            <div style={{ fontSize: 10, fontWeight: 800, color: '#FDE047' }}>QUẢNG LỢI</div>
-            <div style={{ fontSize: 12, fontWeight: 900, lineHeight: 1.2, marginTop: 6 }}>
-              BẢN QUYỀN KHÔNG KHÓ
-            </div>
-          </div>
-          <div
-            style={{
-              background: '#FDE047',
-              color: '#9F1212',
-              fontWeight: 900,
-              fontSize: 13,
-              padding: '6px 4px',
-              borderRadius: 6,
-              width: '100%',
-            }}
-          >
-            GIẢM 30%
-          </div>
-          <div style={{ fontSize: 10, fontWeight: 700, opacity: 0.95 }}>
-            Office &amp; Win 11 Chính Hãng
-          </div>
-        </div>
-      </a>
-
-      <a
-        href="#pc-ai"
-        className="side-sticky-banner side-sticky-right"
-        onClick={(e) => {
-          e.preventDefault();
-          onSelectCategory('pc-ai');
-        }}
-      >
-        <div
-          className="side-banner-card"
-          style={{ background: 'linear-gradient(180deg, #0F172A 0%, #9F1212 60%, #DA251D 100%)' }}
-        >
-          <div>
-            <div style={{ fontSize: 10, fontWeight: 800, color: '#FDE047' }}>AI+ STORE</div>
-            <div style={{ fontSize: 12, fontWeight: 900, lineHeight: 1.2, marginTop: 6 }}>
-              KIẾN TẠO HẠ TẦNG AI
-            </div>
-          </div>
-          <div
-            style={{
-              background: '#fff',
-              color: '#DA251D',
-              fontWeight: 900,
-              fontSize: 12.5,
-              padding: '6px 4px',
-              borderRadius: 6,
-              width: '100%',
-            }}
-          >
-            GIẢM 2TR
-          </div>
-          <div style={{ fontSize: 10, fontWeight: 700, opacity: 0.95 }}>
-            Quà tặng tới 500K
-          </div>
-        </div>
-      </a>
-
       <section
         className="hero-grid"
         onMouseLeave={() => setHoveredCatId(null)}
@@ -242,7 +167,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div>
               <div className="hero-slider-box">
                 <div className="hero-slide" style={{ background: slide.bg }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                     <div
                       style={{
                         display: 'inline-flex',

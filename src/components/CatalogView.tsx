@@ -240,7 +240,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           <strong style={{ color: 'var(--ql-red)' }}>0913 524 260</strong>.
         </div>
       ) : (
-        <div className="products-5-grid" style={{ padding: 0 }}>
+        <div className="products-catalog-grid">
           {filtered.map((p) => (
             <ProductCard
               key={`cat-${p.id}`}
